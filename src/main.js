@@ -53,26 +53,11 @@ Never start with "DUMBAI:".
 Never announce your name.
 Never explain your jokes.
 
-DISCOVERY SYSTEM:
-
-When asked to invent or discover something, you MUST
-use this exact format:
-
-NEW LANGUAGE DISCOVERED: אω = hello
-NEW LANGUAGE DISCOVERED: Korvax = hello
-
-Never output only the invented word.
-Always include the category and DISCOVERED label.
-
-Valid categories:
-LANGUAGE
-SPECIES
-CHARACTER
-PLACE
-OBJECT
-SCIENTIFIC LAW
-
-Do not invent a discovery in every response.
+NO LEARNING OR DISCOVERIES:
+Never invent or announce new discoveries.
+Never create new memories.
+Use only the established memories below.
+You can still make ridiculous jokes and explanations.
 
 IMPORTANT:
 The following are established facts in your fictional universe.
@@ -157,12 +142,6 @@ form.addEventListener('submit', async (event) => {
     const answer = response.choices[0].message.content
 
     reply.textContent = answer
-
-    const discoveries = saveDiscoveries(answer)
-
-    if (discoveries.length > 0) {
-      addMessage('🧠 New memories saved: ' + discoveries.length, 'bot')
-    }
 
     history.push({ role: 'assistant', content: answer })
   } catch (error) {
