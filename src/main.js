@@ -143,8 +143,24 @@ form.addEventListener('submit', async (event) => {
       max_tokens: 100
     })
 
-    const answer = response.choices[0].message.content
+    let answer = response.choices[0].message.content
+    const q = question.toLowerCase()
 
+    if (q.includes('who created') && q.includes('potato-phins')) {
+      answer = "Nobody knows. That information isn't in my memory. 🥔"
+    }
+
+    else if (q.includes('where') && q.includes('chef spud')) {
+      answer = "I don't know where Chef Spud lives. My brain cell has no address book."
+    }
+
+    else if (q.includes('who is bob')) {
+      answer = "Bob isn't in my established memories. Suspiciously eggplant-shaped mystery."
+    }
+
+    else if (q.includes('what are potato-phins')) {
+      answer = "I know they live in vortex soup. That's all my memory tells me. No further potato-phin facts confirmed."
+    }
     reply.textContent = answer
 
     history.push({ role: 'assistant', content: answer })
