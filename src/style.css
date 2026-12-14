@@ -466,3 +466,30 @@ footer p {
   }
 }
 
+
+
+/* PAGE-TO-PAGE MOTION */
+.app:not([hidden]) {
+  animation: home-view-enter 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+#simulation-view:not([hidden]) {
+  animation: simulation-view-enter 480ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes home-view-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes simulation-view-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app:not([hidden]),
+  #simulation-view:not([hidden]) {
+    animation: none !important;
+  }
+}
