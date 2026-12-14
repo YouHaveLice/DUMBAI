@@ -1,0 +1,203 @@
+
+import './simulation.css'
+import {
+  startSimulation,
+  stopSimulation
+} from './world.js'
+
+export function renderSimulation(container) {
+  container.innerHTML = `
+    <section class="simulation-page">
+      <header class="simulation-header">
+        <div>
+          <span class="simulation-eyebrow">DUMBAI EXPERIMENT 001</span>
+          <h1>THE SIMULATED WORLD</h1>
+          <p>A tiny universe. An enormous amount of stupidity.</p>
+        </div>
+        <a href="/" class="simulation-back">← BACK HOME</a>
+      </header>
+
+      <section class="world-overview">
+        <div class="world-clock">
+          <span>WORLD TIME</span>
+          <strong id="world-clock">08:00</strong>
+          <small id="world-day">DAY 1</small>
+        </div>
+        <div class="world-status">
+          <span class="world-status-dot"></span>
+          <strong id="world-status">STARTING WORLD...</strong>
+        </div>
+        <button id="world-toggle">PAUSE WORLD</button>
+      </section>
+
+      <section class="map-section">
+        <span class="simulation-eyebrow">WORLD MAP</span>
+        <h2>Explore the universe.</h2>
+        <p class="map-description">A highly questionable geographical 
+masterpiece.</p>
+
+        <div class="world-map">
+          <div class="map-water-label">THE GREAT POTATO SEA</div>
+
+          <svg class="map-paths" viewBox="0 0 1000 600" 
+preserveAspectRatio="none">
+            <path d="M 270 190 Q 450 80 690 220" />
+            <path d="M 270 190 Q 420 420 690 390" />
+            <path d="M 690 220 Q 780 300 690 390" />
+          </svg>
+
+          <div class="map-land"></div>
+
+          <div class="map-location village">
+            <span class="location-icon">🏘️</span>
+            <strong>Potato Village</strong>
+          </div>
+
+          <div class="map-location restaurant">
+            <span class="location-icon">🍲</span>
+            <strong>Restaurant</strong>
+          </div>
+
+          <div class="map-location vortex">
+            <span class="location-icon">🌀</span>
+            <strong>Vortex Soup</strong>
+          </div>
+
+          <div id="map-characters"></div>
+
+          <div class="map-compass">N<br>↑</div>
+          <div class="map-legend">
+            <span>●</span> Character locations
+          </div>
+        </div>
+      </section>
+
+      <section class="world-location">
+        <span class="simulation-eyebrow">CURRENT WORLD</span>
+        <h2>🥔 Potato Village</h2>
+        <p>Somewhere between reality and a potato.</p>
+      </section>
+
+      <section class="character-section">
+        <span class="simulation-eyebrow">WORLD INHABITANTS</span>
+        <h2>Characters</h2>
+        <div class="character-grid" id="character-grid"></div>
+      </section>
+
+      <section class="event-section">
+        <span class="simulation-eyebrow">LIVE WORLD ACTIVITY</span>
+        <h2>Event history</h2>
+        <div id="event-feed" class="event-feed"></div>
+      </section>
+    </section>
+  `
+
+  const clock = container.querySelector('#world-clock')
+  const day = container.querySelector('#world-day')
+  const status = container.querySelector('#world-status')
+  const toggle = container.querySelector('#world-toggle')
+  const characters = container.querySelector('#character-grid')
+  const events = container.querySelector('#event-feed')
+  const mapCharacters = container.querySelector('#map-characters')
+
+  let paused = false
+
+  const mapPositions = {
+    'Potato Village': { x: 27, y: 32 },
+    'Restaurant': { x: 69, y: 37 },
+    'Vortex Soup': { x: 69, y: 65 }
+  }
+
+  function update(world) {
+    clock.textContent =
+      `${String(world.hour).padStart(2, 
+'0')}:${String(world.minute).padStart(2, '0')}`
+
+    day.textContent = `DAY ${world.day}`
+
+    characters.innerHTML = world.characters.map(character => {
+      const icon = {
+        dumbai: '🧠',
+        'chef-spud': '🐜',
+        'potato-phin': '🥔'
+      }[character.id] || '👤'
+
+      return `
+        <article class="character-card">
+          <div class="character-icon">${icon}</div>
+          <h3>${character.name}</h3>
+          <p class="character-location">📍 ${character.location}</p>
+          <div class="character-stat">
+            <span>ACTIVITY</span>
+            <strong>${character.activity}</strong>
+          </div>
+          <div class="character-stat">
+            <span>MOOD</span>
+            <strong>${character.mood}</strong>
+          </div>
+          <div class="character-stat">
+            <span>ENERGY</span>
+            <strong>${character.energy}%</strong>
+          </div>
+          <div class="character-stat">
+            <span>HUNGER</span>
+            <strong>${character.hunger}%</strong>
+          </div>
+        </article>
+      `
+    }).join('')
+
+    mapCharacters.innerHTML = world.characters.map(character => {
+      const position = mapPositions[character.location]
+      if (!position) return ''
+
+      const icon = {
+        dumbai: '🧠',
+        'chef-spud': '🐜',
+        'potato-phin': '🥔'
+      }[character.id] || '👤'
+
+      return `
+        <div class="map-character"
+          style="left:${position.x}%;top:${position.y}%"
+          title="${character.name}: ${character.location}">
+          <span>${icon}</span>
+          <small>${character.name}</small>
+        </div>
+      `
+    }).join('')
+
+    events.innerHTML = world.events.map(event => `
+      <div class="event-entry">
+        <span>${event.time}</span>
+        <p>${event.text}</p>
+      </div>
+    `).join('')
+  }
+
+  function setPaused(value) {
+    paused = value
+
+    if (paused) {
+      stopSimulation()
+      status.textContent = 'WORLD PAUSED'
+      toggle.textContent = 'RESUME WORLD'
+    } else {
+      status.textContent = 'WORLD RUNNING'
+      toggle.textContent = 'PAUSE WORLD'
+      startSimulation(update)
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    setPaused(!paused)
+  })
+
+  status.textContent = 'WORLD RUNNING'
+  startSimulation(update)
+
+  return () => {
+    stopSimulation()
+  }
+}
+

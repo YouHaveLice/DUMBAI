@@ -2,6 +2,7 @@
 import './style.css'
 import { CreateWebWorkerMLCEngine } from '@mlc-ai/web-llm'
 import { getMemoryContext } from './brain/memory-commands.js'
+import { renderSimulation } from './simulation/interface.js'
 
 const MODEL = 'Llama-3.2-1B-Instruct-q4f16_1-MLC'
 
@@ -15,6 +16,7 @@ document.querySelector('#app').innerHTML = `
         <a href="#chat-section">CHAT</a>
         <a href="#lore">THE LORE</a>
         <a href="#about">ABOUT</a>
+        <a href="#simulation">SIMULATION</a>
       </nav>
 
       <div class="status">
@@ -139,6 +141,38 @@ document.querySelector('#app').innerHTML = `
 
   </main>
 `
+
+const homeView = document.querySelector('.app')
+
+const simulationView = document.createElement('div')
+simulationView.id = 'simulation-view'
+simulationView.hidden = true
+
+document.querySelector('#app').appendChild(simulationView)
+
+let simulationCleanup = null
+
+function handlePageChange() {
+  if (window.location.hash === '#simulation') {
+    homeView.hidden = true
+    simulationView.hidden = false
+
+    if (!simulationCleanup) {
+      simulationCleanup = renderSimulation(simulationView)
+    }
+  } else {
+    if (simulationCleanup) {
+      simulationCleanup()
+      simulationCleanup = null
+    }
+
+    simulationView.hidden = true
+    homeView.hidden = false
+  }
+}
+
+window.addEventListener('hashchange', handlePageChange)
+handlePageChange()
 
 const status = document.querySelector('#status')
 const progress = document.querySelector('#progress')
