@@ -158,9 +158,23 @@ preserveAspectRatio="none">
       return groups
     }, {})
 
-    mapCharacters.innerHTML = world.characters.map(character => {
+    const activeMarkerIds = new Set()
+
+    world.characters.forEach(character => {
       const position = mapPositions[character.location]
-      if (!position) return ''
+      if (!position) return
+
+      activeMarkerIds.add(character.id)
+
+      let marker = mapCharacters.querySelector(`[data-character-id="${character.id}"]`)
+
+      if (!marker) {
+        marker = document.createElement('div')
+        marker.className = 'map-character'
+        marker.dataset.characterId = character.id
+        marker.innerHTML = '<span></span><small></small>'
+        mapCharacters.appendChild(marker)
+      }
 
       const group = groupedCharacters[character.location]
       const index = group.findIndex(item => item.id === character.id)
@@ -170,22 +184,23 @@ preserveAspectRatio="none">
         { x: 0, y: 5 }
       ]
       const offset = offsets[index % offsets.length]
-
       const icon = {
         dumbai: '🧠',
         'chef-spud': '🐜',
         'potato-phin': '🥔'
       }[character.id] || '👤'
 
-      return `
-        <div class="map-character"
-          style="left:${position.x + offset.x}%;top:${position.y + offset.y}%"
-          title="${character.name}: ${character.location}">
-          <span>${icon}</span>
-          <small>${character.name}</small>
-        </div>
-      `
-    }).join('')
+      marker.style.left = `${position.x + offset.x}%`
+      marker.style.top = `${position.y + offset.y}%`
+      marker.title = `${character.name}: ${character.location}`
+      marker.querySelector('span').textContent = icon
+      marker.querySelector('small').textContent = character.name
+    })
+
+    mapCharacters.querySelectorAll('.map-character').forEach(marker => {
+      if (!activeMarkerIds.has(marker.dataset.characterId)) marker.remove()
+    })
+
 
     const locations = ['Potato Village', 'Restaurant', 'Vortex Soup']
     locationTitle.textContent = 'The world is doing things.'
