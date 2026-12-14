@@ -400,3 +400,111 @@
   }
 }
 
+
+
+/* SMOOTH WORLD TRANSITIONS */
+.simulation-page {
+  animation: simulation-enter 520ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.simulation-header,
+.world-overview,
+.map-section,
+.world-location,
+.character-section,
+.event-section {
+  animation: section-enter 650ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.world-overview { animation-delay: 50ms; }
+.map-section { animation-delay: 90ms; }
+.world-location { animation-delay: 130ms; }
+.character-section { animation-delay: 170ms; }
+.event-section { animation-delay: 210ms; }
+
+.character-card {
+  transition: transform 260ms ease, border-color 260ms ease, background 260ms ease;
+}
+
+.character-card:hover {
+  transform: translateY(-4px);
+  border-color: #a78bfa;
+  background: #1a1a25;
+}
+
+.character-icon {
+  transition: transform 300ms ease;
+}
+
+.character-card:hover .character-icon {
+  transform: translateY(-3px) rotate(-5deg);
+}
+
+.map-character {
+  transition: left 1.1s cubic-bezier(.2,.8,.2,1), top 1.1s cubic-bezier(.2,.8,.2,1), opacity 220ms ease;
+  will-change: left, top;
+}
+
+.map-character span {
+  transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+.map-character:hover span {
+  transform: scale(1.12);
+  box-shadow: 0 0 22px #c4b5fdaa;
+}
+
+.event-entry {
+  animation: event-arrive 350ms ease both;
+}
+
+#world-toggle,
+.simulation-back {
+  transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
+}
+
+#world-toggle:hover,
+.simulation-back:hover {
+  transform: translateY(-2px);
+}
+
+#world-toggle:active,
+.simulation-back:active {
+  transform: translateY(0) scale(.98);
+}
+
+@keyframes simulation-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes section-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes event-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simulation-page,
+  .simulation-header,
+  .world-overview,
+  .map-section,
+  .world-location,
+  .character-section,
+  .event-section,
+  .event-entry {
+    animation: none !important;
+  }
+
+  .map-character,
+  .character-card,
+  .character-icon,
+  #world-toggle,
+  .simulation-back {
+    transition: none !important;
+  }
+}
