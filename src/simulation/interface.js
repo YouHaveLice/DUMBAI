@@ -17,7 +17,7 @@ export function renderSimulation(container) {
           <h1>THE SIMULATED WORLD</h1>
           <p>A tiny universe. An enormous amount of stupidity.</p>
         </div>
-        <a href="/" class="simulation-back">← BACK HOME</a>
+        <a href="#chat-section" class="simulation-back">← BACK HOME</a>
       </header>
 
       <section class="world-overview">
