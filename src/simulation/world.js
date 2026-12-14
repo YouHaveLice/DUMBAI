@@ -408,6 +408,11 @@ export function stopSimulation() {
   saveWorld()
 }
 
+export function resumeSimulation(onUpdate) {
+  paused = false
+  startSimulation(onUpdate)
+}
+
 export function isSimulationPaused() {
   return paused
 }
