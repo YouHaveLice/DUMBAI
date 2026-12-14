@@ -2,7 +2,10 @@
 import './simulation.css'
 import {
   startSimulation,
-  stopSimulation
+  stopSimulation,
+  resumeSimulation,
+  isSimulationPaused,
+  detachSimulationUpdates
 } from './world.js'
 
 export function renderSimulation(container) {
@@ -14,7 +17,7 @@ export function renderSimulation(container) {
           <h1>THE SIMULATED WORLD</h1>
           <p>A tiny universe. An enormous amount of stupidity.</p>
         </div>
-        <a href="/" class="simulation-back">← BACK HOME</a>
+        <a href="#chat-section" class="simulation-back">← BACK HOME</a>
       </header>
 
       <section class="world-overview">
@@ -73,9 +76,9 @@ preserveAspectRatio="none">
       </section>
 
       <section class="world-location">
-        <span class="simulation-eyebrow">CURRENT WORLD</span>
-        <h2>🥔 Potato Village</h2>
-        <p>Somewhere between reality and a potato.</p>
+        <span class="simulation-eyebrow">CURRENT WORLD ACTIVITY</span>
+        <h2 id="world-location-title">The world is waking up...</h2>
+        <p id="world-location-description">Three residents. Three locations. Zero sensible decisions.</p>
       </section>
 
       <section class="character-section">
@@ -99,8 +102,10 @@ preserveAspectRatio="none">
   const characters = container.querySelector('#character-grid')
   const events = container.querySelector('#event-feed')
   const mapCharacters = container.querySelector('#map-characters')
+  const locationTitle = container.querySelector('#world-location-title')
+  const locationDescription = container.querySelector('#world-location-description')
 
-  let paused = false
+  let paused = isSimulationPaused()
 
   const mapPositions = {
     'Potato Village': { x: 27, y: 32 },
@@ -147,9 +152,24 @@ preserveAspectRatio="none">
       `
     }).join('')
 
+    const groupedCharacters = world.characters.reduce((groups, character) => {
+      if (!groups[character.location]) groups[character.location] = []
+      groups[character.location].push(character)
+      return groups
+    }, {})
+
     mapCharacters.innerHTML = world.characters.map(character => {
       const position = mapPositions[character.location]
       if (!position) return ''
+
+      const group = groupedCharacters[character.location]
+      const index = group.findIndex(item => item.id === character.id)
+      const offsets = [
+        { x: -4, y: -5 },
+        { x: 4, y: -5 },
+        { x: 0, y: 5 }
+      ]
+      const offset = offsets[index % offsets.length]
 
       const icon = {
         dumbai: '🧠',
@@ -159,13 +179,22 @@ preserveAspectRatio="none">
 
       return `
         <div class="map-character"
-          style="left:${position.x}%;top:${position.y}%"
+          style="left:${position.x + offset.x}%;top:${position.y + offset.y}%"
           title="${character.name}: ${character.location}">
           <span>${icon}</span>
           <small>${character.name}</small>
         </div>
       `
     }).join('')
+
+    const locations = ['Potato Village', 'Restaurant', 'Vortex Soup']
+    locationTitle.textContent = 'The world is doing things.'
+    locationDescription.textContent = locations.map(location => {
+      const residents = world.characters.filter(character => character.location === location)
+      if (!residents.length) return `${location}: currently empty.`
+      return `${location}: ${residents.map(character => `${character.name} is ${character.activity.toLowerCase()}`).join(', ')}.`
+    }).join(' ')
+
 
     events.innerHTML = world.events.map(event => `
       <div class="event-entry">
@@ -185,7 +214,7 @@ preserveAspectRatio="none">
     } else {
       status.textContent = 'WORLD RUNNING'
       toggle.textContent = 'PAUSE WORLD'
-      startSimulation(update)
+      resumeSimulation(update)
     }
   }
 
@@ -193,11 +222,12 @@ preserveAspectRatio="none">
     setPaused(!paused)
   })
 
-  status.textContent = 'WORLD RUNNING'
+  status.textContent = paused ? 'WORLD PAUSED' : 'WORLD RUNNING'
+  toggle.textContent = paused ? 'RESUME WORLD' : 'PAUSE WORLD'
   startSimulation(update)
 
   return () => {
-    stopSimulation()
+    detachSimulationUpdates(update)
   }
 }
 

@@ -74,6 +74,7 @@ const characterDefaults = {
 let world
 let interval = null
 let updateCallback = () => {}
+let paused = false
 
 function loadWorld() {
   try {
@@ -245,34 +246,28 @@ function decideChefSpud() {
   const character = world.characters.find(c => c.id === 'chef-spud')
 
   if (character.energy < 25) {
-    travel(character, 'Restaurant', 'Heading back for a break')
+    travel(character, 'Restaurant', 'Taking a break')
     return
   }
 
   if (character.hunger >= 60) {
-    travel(character, 'Restaurant', 'Taking a food break')
+    travel(character, 'Restaurant', 'Looking for something to eat')
     return
   }
 
-  if (Math.random() > 0.3) return
+  if (Math.random() > 0.4) return
 
-  if (character.location === 'Restaurant') {
-    character.activity = randomChoice([
-      'Cooking soup',
-      'Cleaning the kitchen',
-      'Writing a sonata',
-      'Arguing with a rubber duck',
-      'Inspecting a suspicious potato'
-    ])
-  } else {
-    const destination = randomChoice([
-      'Restaurant',
-      'Potato Village',
-      'Vortex Soup'
-    ])
+  const choices = [
+    { location: 'Restaurant', activity: 'Cooking soup' },
+    { location: 'Restaurant', activity: 'Inventing a new recipe' },
+    { location: 'Potato Village', activity: 'Buying potatoes' },
+    { location: 'Potato Village', activity: 'Taking a walk' },
+    { location: 'Vortex Soup', activity: 'Visiting Potato-phin' },
+    { location: 'Vortex Soup', activity: 'Inspecting suspicious bubbles' }
+  ]
 
-    travel(character, destination, 'Exploring during a break')
-  }
+  const choice = randomChoice(choices)
+  travel(character, choice.location, choice.activity)
 }
 
 function decidePotatoPhin() {
@@ -376,38 +371,56 @@ function simulateTick(shouldSave = true) {
 }
 
 export function startSimulation(onUpdate) {
-  updateCallback = onUpdate
-
-  if (interval) {
-    clearInterval(interval)
-    interval = null
+  if (typeof onUpdate === 'function') {
+    updateCallback = onUpdate
   }
 
-  world = loadWorld()
+  if (!world) {
+    world = loadWorld()
 
-  const elapsed = Math.max(0, Date.now() - world.lastUpdated)
-  const missedTicks = Math.min(12, Math.floor(elapsed / 5000))
+    const elapsed = Math.max(0, Date.now() - world.lastUpdated)
+    const missedTicks = Math.min(12, Math.floor(elapsed / 5000))
 
-  // Catch up without repeatedly saving the same timestamp.
-  for (let i = 0; i < missedTicks; i++) {
-    simulateTick(false)
+    for (let i = 0; i < missedTicks; i++) {
+      simulateTick(false)
+    }
+
+    saveWorld()
   }
 
-  saveWorld()
+  if (!paused && !interval) {
+    interval = setInterval(() => {
+      simulateTick(true)
+    }, 5000)
+  }
+
   notify()
-
-  interval = setInterval(() => {
-    simulateTick(true)
-  }, 5000)
 }
 
 export function stopSimulation() {
+  paused = true
+
   if (interval) {
     clearInterval(interval)
     interval = null
   }
 
   saveWorld()
+}
+
+export function resumeSimulation(onUpdate) {
+  paused = false
+  startSimulation(onUpdate)
+}
+
+export function isSimulationPaused() {
+  return paused
+}
+
+export function detachSimulationUpdates(callback) {
+  if (updateCallback === callback) {
+    updateCallback = () => {}
+  }
 }
 
 export function getSimulationState() {
