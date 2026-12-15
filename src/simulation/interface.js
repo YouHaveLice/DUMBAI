@@ -156,20 +156,10 @@ preserveAspectRatio="none">
       `
     }).join('')
 
-    const groupedCharacters = world.characters.reduce((groups, character) => {
-      if (!groups[character.location]) groups[character.location] = []
-      groups[character.location].push(character)
-      return groups
-    }, {})
-
     const activeMarkerIds = new Set()
 
     world.characters.forEach(character => {
-      const position = mapPositions[character.location]
-      if (!position) return
-
       activeMarkerIds.add(character.id)
-
       let marker = mapCharacters.querySelector(`[data-character-id="${character.id}"]`)
 
       if (!marker) {
@@ -180,23 +170,17 @@ preserveAspectRatio="none">
         mapCharacters.appendChild(marker)
       }
 
-      const group = groupedCharacters[character.location]
-      const index = group.findIndex(item => item.id === character.id)
-      const offsets = [
-        { x: -4, y: -5 },
-        { x: 4, y: -5 },
-        { x: 0, y: 5 }
-      ]
-      const offset = offsets[index % offsets.length]
       const icon = {
         dumbai: '🧠',
         'chef-spud': '🐜',
         'potato-phin': '🥔'
       }[character.id] || '👤'
 
-      marker.style.left = `${position.x + offset.x}%`
-      marker.style.top = `${position.y + offset.y}%`
-      marker.title = `${character.name}: ${character.location}`
+      marker.style.left = `${character.mapX ?? mapPositions[character.location]?.x ?? 27}%`
+      marker.style.top = `${character.mapY ?? mapPositions[character.location]?.y ?? 32}%`
+      marker.title = character.traveling
+        ? character.name + ': travelling to ' + character.destination
+        : character.name + ': ' + character.location
       marker.querySelector('span').textContent = icon
       marker.querySelector('small').textContent = character.name
     })
