@@ -3,6 +3,8 @@ const STORAGE_KEY = 'dumbai_simulation_v1'
 const initialWorld = () => ({
   worldTime: Date.now(),
   lastUpdated: Date.now(),
+  tick: 0,
+  lastSocialTick: -30,
   day: 1,
   hour: 8,
   minute: 0,
@@ -101,6 +103,10 @@ defaults.events
       saved.minute = Number(saved.minute) || 0
       saved.worldTime = Number(saved.worldTime) || Date.now()
       saved.lastUpdated = Number(saved.lastUpdated) || Date.now()
+      saved.tick = Number(saved.tick) || 0
+      saved.lastSocialTick = Number.isFinite(Number(saved.lastSocialTick))
+        ? Number(saved.lastSocialTick)
+        : -30
 
       return saved
     }
@@ -350,18 +356,70 @@ function handleNeeds() {
   }
 }
 
+function handleSocialInteractions() {
+  if (world.tick - world.lastSocialTick < 6) return
+  if (Math.random() > 0.22) return
+
+  const groups = world.characters.reduce((result, character) => {
+    if (!result[character.location]) result[character.location] = []
+    result[character.location].push(character)
+    return result
+  }, {})
+
+  const possibleGroups = Object.values(groups).filter(group => group.length > 1)
+  if (!possibleGroups.length) return
+
+  const group = randomChoice(possibleGroups)
+  const pair = group.slice(0, 2)
+  const ids = pair.map(character => character.id).sort().join(':')
+  const interactions = {
+    'chef-spud:dumbai': [
+      'DUMBAI asked Chef Spud whether soup has a ceiling. Chef Spud returned to cooking.',
+      'Chef Spud offered DUMBAI a spoon. DUMBAI inspected it suspiciously.'
+    ],
+    'dumbai:potato-phin': [
+      'DUMBAI watched Potato-phin dance and attempted to copy the moves.',
+      'Potato-phin splashed DUMBAI. DUMBAI has many questions.'
+    ],
+    'chef-spud:potato-phin': [
+      'Chef Spud discussed soup with Potato-phin. The meeting was extremely serious.',
+      'Potato-phin showed Chef Spud a suspicious bubble. Chef Spud took notes.'
+    ]
+  }
+  const options = interactions[ids] || [
+    `${pair[0].name} and ${pair[1].name} stopped for a brief chat.`
+  ]
+
+  addEvent(randomChoice(options))
+  world.lastSocialTick = world.tick
+
+  pair.forEach(character => {
+    character.mood = randomChoice(
+      character.id === 'dumbai'
+        ? ['Curious', 'Confused', 'Excited']
+        : character.id === 'chef-spud'
+          ? ['Busy', 'Pleased', 'Focused']
+          : ['Happy', 'Curious', 'Playful']
+    )
+  })
+}
+
 function simulateTick(shouldSave = true) {
+  world.tick = (world.tick || 0) + 1
   advanceClock()
   handleNeeds()
+  handleSocialInteractions()
 
   if (Math.random() < 0.12) {
-    addEvent(randomChoice([
+    const recentEvents = new Set(world.events.slice(0, 5).map(event => event.text))
+    const randomEvents = [
       'A mysterious soup bubble appeared in the village.',
       'A rubber duck was spotted near the restaurant.',
       'A potato rolled down the village street.',
       'Someone heard suspicious noises near Vortex Soup.',
       'A spoon fell out of the sky.'
-    ]))
+    ].filter(event => !recentEvents.has(event))
+    if (randomEvents.length) addEvent(randomChoice(randomEvents))
   }
 
   if (shouldSave) {
