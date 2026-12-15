@@ -599,6 +599,7 @@ function handleFoamBlasters() {
   })
   world.foamShots = world.foamShots.filter(shot => shot.expiresAt >= world.tick)
   target.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
+  target.foamTaggedUntil = world.tick + 3
   addEvent(shooter.name + ' tagged ' + target.name + ' with a harmless foam dart! SPLAT.')
   world.lastFoamTick = world.tick
 
