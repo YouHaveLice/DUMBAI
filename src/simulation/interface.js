@@ -187,8 +187,8 @@ preserveAspectRatio="none">
       projectile.dataset.shotId = shot.id
       projectile.style.left = `${shot.fromX}%`
       projectile.style.top = `${shot.fromY}%`
-      projectile.style.setProperty('--shot-dx', `${shot.toX - shot.fromX}%`)
-      projectile.style.setProperty('--shot-dy', `${shot.toY - shot.fromY}%`)
+      projectile.style.setProperty('--shot-end-x', `${shot.toX}%`)
+      projectile.style.setProperty('--shot-end-y', `${shot.toY}%`)
       projectile.innerHTML = '<span></span>'
       mapCharacters.appendChild(projectile)
       projectile.addEventListener('animationend', () => projectile.remove(), { once: true })
