@@ -114,6 +114,29 @@ let world
 let interval = null
 let updateCallback = () => {}
 let paused = false
+let simulationSpeed = 1
+const BASE_TICK_MS = 2500
+
+function restartSimulationInterval() {
+  if (interval) {
+    clearInterval(interval)
+    interval = null
+  }
+
+  if (!paused) {
+    interval = setInterval(() => simulateTick(true), BASE_TICK_MS / simulationSpeed)
+  }
+}
+
+export function getSimulationSpeed() {
+  return simulationSpeed
+}
+
+export function setSimulationSpeed(speed) {
+  const nextSpeed = [1, 2, 4].includes(Number(speed)) ? Number(speed) : 1
+  simulationSpeed = nextSpeed
+  restartSimulationInterval()
+}
 
 
 const locationCenters = {
@@ -609,7 +632,7 @@ export function startSimulation(onUpdate) {
     world.characters.forEach((character, index) => ensureMovementState(character, index))
 
     const elapsed = Math.max(0, Date.now() - world.lastUpdated)
-    const missedTicks = Math.min(12, Math.floor(elapsed / 2500))
+    const missedTicks = Math.min(12, Math.floor(elapsed / BASE_TICK_MS))
 
     for (let i = 0; i < missedTicks; i++) {
       simulateTick(false)
@@ -618,11 +641,7 @@ export function startSimulation(onUpdate) {
     saveWorld()
   }
 
-  if (!paused && !interval) {
-    interval = setInterval(() => {
-      simulateTick(true)
-    }, 2500)
-  }
+  if (!paused && !interval) restartSimulationInterval()
 
   notify()
 }
