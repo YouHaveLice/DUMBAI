@@ -84,6 +84,25 @@ let interval = null
 let updateCallback = () => {}
 let paused = false
 
+
+const locationCenters = {
+  'Potato Village': { x: 27, y: 32 },
+  'Restaurant': { x: 69, y: 37 },
+  'Vortex Soup': { x: 69, y: 65 }
+}
+
+function ensureMovementState(character, index = 0) {
+  const center = locationCenters[character.location] || locationCenters['Potato Village']
+  const offsets = [{ x: -3, y: -3 }, { x: 3, y: -3 }, { x: 0, y: 4 }]
+  const offset = offsets[index % offsets.length]
+  if (!Number.isFinite(character.mapX)) character.mapX = center.x + offset.x
+  if (!Number.isFinite(character.mapY)) character.mapY = center.y + offset.y
+  if (!Number.isFinite(character.targetX)) character.targetX = character.mapX
+  if (!Number.isFinite(character.targetY)) character.targetY = character.mapY
+  if (!Number.isFinite(character.wanderWait)) character.wanderWait = 1 + index
+  if (typeof character.traveling !== 'boolean') character.traveling = false
+}
+
 function loadWorld() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
@@ -176,19 +195,61 @@ function randomChoice(items) {
 }
 
 function travel(character, destination, activity, goal = character.goal) {
-  if (character.location !== destination) {
-    const previousLocation = character.location
+  ensureMovementState(character)
 
-    character.location = destination
-
-    addEvent(
-      `${character.name} travelled from ${previousLocation} to 
-${destination}.`
-    )
+  if (character.location !== destination && !character.traveling) {
+    const center = locationCenters[destination]
+    if (center) {
+      character.targetX = center.x + (Math.random() * 5 - 2.5)
+      character.targetY = center.y + (Math.random() * 5 - 2.5)
+      character.traveling = true
+      character.destination = destination
+      character.wanderWait = 2
+      addEvent(character.name + ' started travelling toward ' + destination + '.')
+    }
   }
 
   character.activity = activity
   character.goal = goal
+}
+
+function advanceMovement() {
+  world.characters.forEach((character, index) => {
+    ensureMovementState(character, index)
+
+    if (!character.traveling && character.wanderWait <= 0) {
+      const center = locationCenters[character.location] || locationCenters['Potato Village']
+      character.targetX = center.x + (Math.random() * 12 - 6)
+      character.targetY = center.y + (Math.random() * 10 - 5)
+      character.wanderWait = 2 + Math.floor(Math.random() * 4)
+    }
+
+    if (!character.traveling) character.wanderWait -= 1
+
+    const dx = character.targetX - character.mapX
+    const dy = character.targetY - character.mapY
+    const distance = Math.hypot(dx, dy)
+    const speed = character.traveling ? 2.4 : 0.65
+
+    if (distance > 0.25) {
+      const step = Math.min(speed, distance)
+      character.mapX += (dx / distance) * step
+      character.mapY += (dy / distance) * step
+    } else {
+      character.mapX = character.targetX
+      character.mapY = character.targetY
+      if (character.traveling) {
+        const previousLocation = character.location
+        character.location = character.destination || character.location
+        character.traveling = false
+        character.destination = null
+        character.wanderWait = 1 + Math.floor(Math.random() * 3)
+        if (previousLocation !== character.location) {
+          addEvent(character.name + ' arrived at ' + character.location + '.')
+        }
+      }
+    }
+  })
 }
 
 function eat(character, foodName) {
@@ -212,6 +273,8 @@ function rest(character, activity) {
 
 function decideDumbai() {
   const character = world.characters.find(c => c.id === 'dumbai')
+
+  if (character.traveling) return
 
   if (character.energy < 25) {
     travel(character, 'Potato Village', 'Looking for somewhere to sleep', 'Find a quiet place to recharge')
@@ -267,6 +330,8 @@ function decideDumbai() {
 function decideChefSpud() {
   const character = world.characters.find(c => c.id === 'chef-spud')
 
+  if (character.traveling) return
+
   if (character.energy < 25) {
     travel(character, 'Restaurant', 'Taking a break', 'Recover energy for the next cooking adventure')
     return
@@ -294,6 +359,8 @@ function decideChefSpud() {
 
 function decidePotatoPhin() {
   const character = world.characters.find(c => c.id === 'potato-phin')
+
+  if (character.traveling) return
 
   if (character.energy < 25) {
     travel(character, 'Vortex Soup', 'Finding a quiet place to float', 'Float peacefully and recover energy')
@@ -429,6 +496,7 @@ function simulateTick(shouldSave = true) {
   world.tick = (world.tick || 0) + 1
   advanceClock()
   handleNeeds()
+  advanceMovement()
   handleSocialInteractions()
 
   if (Math.random() < 0.12) {
@@ -456,6 +524,7 @@ export function startSimulation(onUpdate) {
 
   if (!world) {
     world = loadWorld()
+    world.characters.forEach((character, index) => ensureMovementState(character, index))
 
     const elapsed = Math.max(0, Date.now() - world.lastUpdated)
     const missedTicks = Math.min(12, Math.floor(elapsed / 5000))
