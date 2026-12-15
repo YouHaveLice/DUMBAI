@@ -390,7 +390,9 @@
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + var(--shot-dx)), calc(-50% + var(--shot-dy))) scale(.8);
+    left: var(--shot-end-x);
+    top: var(--shot-end-y);
+    transform: translate(-50%, -50%) scale(.8);
   }
 }
 
