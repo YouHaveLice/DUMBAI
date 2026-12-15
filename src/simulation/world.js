@@ -25,7 +25,8 @@ const initialWorld = () => ({
       sprinting: false,
       equipment: 'Foam blaster',
       foamAmmo: 6,
-      foamCooldown: 0
+      foamCooldown: 0,
+      combatStyle: 'Chaotic aim'
     },
     {
       id: 'chef-spud',
@@ -40,7 +41,8 @@ const initialWorld = () => ({
       sprinting: false,
       equipment: 'Foam blaster',
       foamAmmo: 6,
-      foamCooldown: 0
+      foamCooldown: 0,
+      combatStyle: 'Patient tactics'
     },
     {
       id: 'potato-phin',
@@ -55,7 +57,8 @@ const initialWorld = () => ({
       sprinting: false,
       equipment: 'Foam blaster',
       foamAmmo: 6,
-      foamCooldown: 0
+      foamCooldown: 0,
+      combatStyle: 'Evasive surprise'
     }
   ],
 
@@ -79,7 +82,8 @@ const characterDefaults = {
     sprinting: false,
     equipment: 'Foam blaster',
     foamAmmo: 6,
-    foamCooldown: 0
+    foamCooldown: 0,
+    combatStyle: 'Chaotic aim'
   },
   'chef-spud': {
     name: 'Chef Spud',
@@ -93,7 +97,8 @@ const characterDefaults = {
     sprinting: false,
     equipment: 'Foam blaster',
     foamAmmo: 6,
-    foamCooldown: 0
+    foamCooldown: 0,
+    combatStyle: 'Patient tactics'
   },
   'potato-phin': {
     name: 'Potato-phin',
@@ -107,7 +112,8 @@ const characterDefaults = {
     sprinting: false,
     equipment: 'Foam blaster',
     foamAmmo: 6,
-    foamCooldown: 0
+    foamCooldown: 0,
+    combatStyle: 'Evasive surprise'
   }
 }
 
@@ -568,39 +574,116 @@ function handleSocialInteractions() {
 }
 
 function handleFoamBlasters() {
-  if (world.tick - world.lastFoamTick < 8) return
-  if (Math.random() > 0.3) return
+  if (world.tick - world.lastFoamTick < 3) return
 
-  const nearbyPairs = []
-  for (let i = 0; i < world.characters.length; i++) {
-    for (let j = i + 1; j < world.characters.length; j++) {
-      const first = world.characters[i]
-      const second = world.characters[j]
-      if (Math.hypot(first.mapX - second.mapX, first.mapY - second.mapY) < 9) {
-        nearbyPairs.push([first, second])
+  const characters = world.characters
+  const candidates = []
+
+  for (let i = 0; i < characters.length; i++) {
+    for (let j = 0; j < characters.length; j++) {
+      if (i === j) continue
+      const shooter = characters[i]
+      const target = characters[j]
+      const distance = Math.hypot(shooter.mapX - target.mapX, shooter.mapY - target.mapY)
+      if (distance > 10 || shooter.foamCooldown > 0 || shooter.foamAmmo <= 0) continue
+
+      let chance = 0.18
+      if (shooter.id === 'dumbai') chance = 0.34
+      if (shooter.id === 'chef-spud') {
+        chance = distance <= 7 && !target.sprinting && target.stamina < 75 ? 0.48 : 0.04
       }
+      if (shooter.id === 'potato-phin') {
+        chance = target.traveling || target.sprinting ? 0.38 : 0.22
+      }
+
+      if (Math.random() < chance) candidates.push({ shooter, target, distance })
     }
   }
 
-  if (!nearbyPairs.length) return
-  const [shooter, target] = randomChoice(nearbyPairs)
-  if (shooter.foamCooldown > 0 || shooter.foamAmmo <= 0) return
+  if (!candidates.length) return
 
+  // Chef Spud prefers the closest, tired target. DUMBAI chooses chaos.
+  const chefShots = candidates.filter(item => item.shooter.id === 'chef-spud')
+  const dumbaiShots = candidates.filter(item => item.shooter.id === 'dumbai')
+  const phinShots = candidates.filter(item => item.shooter.id === 'potato-phin')
+  let chosen
+
+  if (chefShots.length) {
+    chosen = chefShots.sort((a, b) =>
+      (a.distance + a.target.stamina * 0.025) - (b.distance + b.target.stamina * 0.025)
+    )[0]
+  } else if (dumbaiShots.length) {
+    chosen = randomChoice(dumbaiShots)
+  } else if (phinShots.length) {
+    chosen = randomChoice(phinShots)
+  } else {
+    return
+  }
+
+  const { shooter, target } = chosen
   shooter.foamAmmo -= 1
-  shooter.foamCooldown = 2
+  shooter.foamCooldown = shooter.id === 'chef-spud' ? 3 : 2
   if (!Array.isArray(world.foamShots)) world.foamShots = []
+
+  // Potato-phin has a quick evasive move, but dodging costs stamina.
+  const dodges = target.id === 'potato-phin' && target.stamina >= 12 && Math.random() < 0.55
+  let hitX = target.mapX
+  let hitY = target.mapY
+
+  if (dodges) {
+    const center = locationCenters[target.location] || locationCenters['Vortex Soup']
+    const dodgeX = Math.max(center.x - 7, Math.min(center.x + 7, target.mapX + (Math.random() < 0.5 ? -1 : 1) * 5))
+    const dodgeY = Math.max(center.y - 6, Math.min(center.y + 6, target.mapY + (Math.random() < 0.5 ? -1 : 1) * 4))
+    target.targetX = dodgeX
+    target.targetY = dodgeY
+    target.traveling = false
+    target.destination = null
+    target.stamina = Math.max(0, target.stamina - 12)
+    target.activity = 'Dodging a foam dart'
+    target.mood = 'Playful'
+    addEvent('Potato-phin performed a spectacular soup-dodge! SPLASH!')
+  }
+
+  // DUMBAI occasionally forgets who it was aiming at.
+  const confusedShot = shooter.id === 'dumbai' && Math.random() < 0.28
+  const actualTarget = confusedShot
+    ? randomChoice(characters.filter(character => character.id !== shooter.id))
+    : target
+  if (confusedShot) {
+    addEvent('DUMBAI forgot who it was aiming at. The foam dart has selected a new potato.')
+    hitX = actualTarget.mapX
+    hitY = actualTarget.mapY
+  } else if (dodges) {
+    hitX = target.mapX
+    hitY = target.mapY
+  }
+
   world.foamShots.push({
-    id: `${world.tick}-${shooter.id}-${target.id}`,
+    id: `${world.tick}-${shooter.id}-${actualTarget.id}`,
     fromX: shooter.mapX,
     fromY: shooter.mapY,
-    toX: target.mapX,
-    toY: target.mapY,
+    toX: hitX,
+    toY: hitY,
     expiresAt: world.tick + 1
   })
   world.foamShots = world.foamShots.filter(shot => shot.expiresAt >= world.tick)
-  target.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
-  target.foamTaggedUntil = world.tick + 3
-  addEvent(shooter.name + ' tagged ' + target.name + ' with a harmless foam dart! SPLAT.')
+
+  if (!dodges || confusedShot) {
+    actualTarget.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
+    actualTarget.foamTaggedUntil = world.tick + 3
+    addEvent(shooter.name + ' tagged ' + actualTarget.name + ' with a harmless foam dart! SPLAT.')
+  } else {
+    addEvent('Potato-phin escaped the foam dart by a whisker. The whisker was imaginary.')
+  }
+
+  if (shooter.id === 'chef-spud') {
+    shooter.activity = 'Taking a carefully calculated foam-blaster shot'
+  } else if (shooter.id === 'dumbai') {
+    shooter.activity = confusedShot ? 'Firing at absolutely nobody in particular' : 'Firing foam darts enthusiastically'
+  } else {
+    shooter.activity = 'Launching a surprise foam attack'
+  }
+
   world.lastFoamTick = world.tick
 
   if (shooter.foamAmmo === 0) {
