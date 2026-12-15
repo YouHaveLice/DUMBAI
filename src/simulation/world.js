@@ -15,6 +15,7 @@ const initialWorld = () => ({
       name: 'DUMBAI',
       location: 'Potato Village',
       activity: 'Waking up',
+      goal: 'Find the strangest thing in the village',
       mood: 'Confused',
       energy: 85,
       hunger: 20
@@ -24,6 +25,7 @@ const initialWorld = () => ({
       name: 'Chef Spud',
       location: 'Restaurant',
       activity: 'Preparing soup',
+      goal: 'Perfect the restaurant soup',
       mood: 'Busy',
       energy: 90,
       hunger: 10
@@ -33,6 +35,7 @@ const initialWorld = () => ({
       name: 'Potato-phin',
       location: 'Vortex Soup',
       activity: 'Swimming',
+      goal: 'Explore every corner of Vortex Soup',
       mood: 'Happy',
       energy: 95,
       hunger: 15
@@ -51,6 +54,7 @@ const characterDefaults = {
     name: 'DUMBAI',
     location: 'Potato Village',
     activity: 'Waking up',
+    goal: 'Find the strangest thing in the village',
     mood: 'Confused',
     energy: 85,
     hunger: 20
@@ -59,6 +63,7 @@ const characterDefaults = {
     name: 'Chef Spud',
     location: 'Restaurant',
     activity: 'Preparing soup',
+    goal: 'Perfect the restaurant soup',
     mood: 'Busy',
     energy: 90,
     hunger: 10
@@ -67,6 +72,7 @@ const characterDefaults = {
     name: 'Potato-phin',
     location: 'Vortex Soup',
     activity: 'Swimming',
+    goal: 'Explore every corner of Vortex Soup',
     mood: 'Happy',
     energy: 95,
     hunger: 15
@@ -169,7 +175,7 @@ function randomChoice(items) {
   return items[Math.floor(Math.random() * items.length)]
 }
 
-function travel(character, destination, activity) {
+function travel(character, destination, activity, goal = character.goal) {
   if (character.location !== destination) {
     const previousLocation = character.location
 
@@ -182,6 +188,7 @@ ${destination}.`
   }
 
   character.activity = activity
+  character.goal = goal
 }
 
 function eat(character, foodName) {
@@ -189,6 +196,7 @@ function eat(character, foodName) {
 
   character.hunger = Math.max(0, character.hunger - 45)
   character.activity = `Eating ${foodName}`
+  character.goal = 'Enjoy a proper meal and regain energy'
 
   addEvent(
     `${character.name} ate ${foodName}. Hunger: 
@@ -198,6 +206,7 @@ ${Math.round(previousHunger)}% → ${Math.round(character.hunger)}%.`
 
 function rest(character, activity) {
   character.activity = activity
+  character.goal = 'Rest until feeling energetic again'
   character.energy = Math.min(100, character.energy + 15)
 }
 
@@ -205,12 +214,12 @@ function decideDumbai() {
   const character = world.characters.find(c => c.id === 'dumbai')
 
   if (character.energy < 25) {
-    travel(character, 'Potato Village', 'Looking for somewhere to sleep')
+    travel(character, 'Potato Village', 'Looking for somewhere to sleep', 'Find a quiet place to recharge')
     return
   }
 
   if (character.hunger >= 60) {
-    travel(character, 'Restaurant', 'Looking for food')
+    travel(character, 'Restaurant', 'Looking for food', 'Find a suspiciously delicious meal')
     return
   }
 
@@ -239,7 +248,14 @@ function decideDumbai() {
     }
   ])
 
-  travel(character, destination.location, destination.activity)
+  const goals = {
+    'Exploring the village': 'Find the strangest thing in the village',
+    'Investigating the kitchen': 'Discover what Chef Spud is cooking',
+    'Watching potato-phins': 'Understand the potato-phin dance',
+    'Staring at a potato': 'Figure out why the potato looks familiar',
+    'Investigating suspicious bubbles': 'Find out what is inside the suspicious bubbles'
+  }
+  travel(character, destination.location, destination.activity, goals[destination.activity])
   character.mood = randomChoice([
     'Confused',
     'Excited',
@@ -252,40 +268,40 @@ function decideChefSpud() {
   const character = world.characters.find(c => c.id === 'chef-spud')
 
   if (character.energy < 25) {
-    travel(character, 'Restaurant', 'Taking a break')
+    travel(character, 'Restaurant', 'Taking a break', 'Recover energy for the next cooking adventure')
     return
   }
 
   if (character.hunger >= 60) {
-    travel(character, 'Restaurant', 'Looking for something to eat')
+    travel(character, 'Restaurant', 'Looking for something to eat', 'Get a meal before returning to the kitchen')
     return
   }
 
   if (Math.random() > 0.4) return
 
   const choices = [
-    { location: 'Restaurant', activity: 'Cooking soup' },
-    { location: 'Restaurant', activity: 'Inventing a new recipe' },
-    { location: 'Potato Village', activity: 'Buying potatoes' },
-    { location: 'Potato Village', activity: 'Taking a walk' },
-    { location: 'Vortex Soup', activity: 'Visiting Potato-phin' },
-    { location: 'Vortex Soup', activity: 'Inspecting suspicious bubbles' }
+    { location: 'Restaurant', activity: 'Cooking soup', goal: 'Perfect the restaurant soup' },
+    { location: 'Restaurant', activity: 'Inventing a new recipe', goal: 'Create a recipe worthy of the soup crown' },
+    { location: 'Potato Village', activity: 'Buying potatoes', goal: 'Stock up on the finest potatoes' },
+    { location: 'Potato Village', activity: 'Taking a walk', goal: 'Check what is happening around the village' },
+    { location: 'Vortex Soup', activity: 'Visiting Potato-phin', goal: 'Visit Potato-phin and discuss soup' },
+    { location: 'Vortex Soup', activity: 'Inspecting suspicious bubbles', goal: 'Investigate the suspicious bubbles' }
   ]
 
   const choice = randomChoice(choices)
-  travel(character, choice.location, choice.activity)
+  travel(character, choice.location, choice.activity, choice.goal)
 }
 
 function decidePotatoPhin() {
   const character = world.characters.find(c => c.id === 'potato-phin')
 
   if (character.energy < 25) {
-    travel(character, 'Vortex Soup', 'Finding a quiet place to float')
+    travel(character, 'Vortex Soup', 'Finding a quiet place to float', 'Float peacefully and recover energy')
     return
   }
 
   if (character.hunger >= 60) {
-    travel(character, 'Vortex Soup', 'Searching for aquatic snacks')
+    travel(character, 'Vortex Soup', 'Searching for aquatic snacks', 'Find tasty aquatic potato snacks')
     return
   }
 
@@ -307,10 +323,15 @@ function decidePotatoPhin() {
         'Dancing underwater',
         'Exploring Vortex Soup',
         'Looking for snacks'
+      ]),
+      randomChoice([
+        'Explore the deepest soup currents',
+        'Practice the underwater dance',
+        'Find the best snack spot'
       ])
     )
   } else {
-    travel(character, destination, 'Exploring somewhere new')
+    travel(character, destination, 'Exploring somewhere new', 'Explore beyond the familiar soup waters')
   }
 }
 
