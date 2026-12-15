@@ -609,7 +609,7 @@ export function startSimulation(onUpdate) {
     world.characters.forEach((character, index) => ensureMovementState(character, index))
 
     const elapsed = Math.max(0, Date.now() - world.lastUpdated)
-    const missedTicks = Math.min(12, Math.floor(elapsed / 5000))
+    const missedTicks = Math.min(12, Math.floor(elapsed / 2500))
 
     for (let i = 0; i < missedTicks; i++) {
       simulateTick(false)
@@ -621,7 +621,7 @@ export function startSimulation(onUpdate) {
   if (!paused && !interval) {
     interval = setInterval(() => {
       simulateTick(true)
-    }, 5000)
+    }, 2500)
   }
 
   notify()
