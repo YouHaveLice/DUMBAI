@@ -358,6 +358,42 @@
   top: 65%;
 }
 
+.foam-projectile {
+  position: absolute;
+  z-index: 8;
+  display: block;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: foam-dart-flight 480ms cubic-bezier(.2,.7,.3,1) both;
+}
+
+.foam-projectile span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50% 50% 50% 3px;
+  background: #b9f5ff;
+  border: 2px solid #effcff;
+  box-shadow: 0 0 10px #8beaff, 0 0 20px #8beaff88;
+  transform: rotate(-35deg);
+}
+
+@keyframes foam-dart-flight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.45);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--shot-dx)), calc(-50% + var(--shot-dy))) scale(.8);
+  }
+}
+
 #map-characters {
   position: absolute;
   inset: 0;
