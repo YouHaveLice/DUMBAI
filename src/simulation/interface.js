@@ -177,6 +177,27 @@ preserveAspectRatio="none">
       `
     }).join('')
 
+    const activeShotIds = new Set()
+    ;(world.foamShots || []).forEach(shot => {
+      activeShotIds.add(shot.id)
+      if (mapCharacters.querySelector(`[data-shot-id="${shot.id}"]`)) return
+
+      const projectile = document.createElement('span')
+      projectile.className = 'foam-projectile'
+      projectile.dataset.shotId = shot.id
+      projectile.style.left = `${shot.fromX}%`
+      projectile.style.top = `${shot.fromY}%`
+      projectile.style.setProperty('--shot-dx', `${shot.toX - shot.fromX}%`)
+      projectile.style.setProperty('--shot-dy', `${shot.toY - shot.fromY}%`)
+      projectile.innerHTML = '<span></span>'
+      mapCharacters.appendChild(projectile)
+      projectile.addEventListener('animationend', () => projectile.remove(), { once: true })
+    })
+
+    mapCharacters.querySelectorAll('.foam-projectile').forEach(projectile => {
+      if (!activeShotIds.has(projectile.dataset.shotId)) projectile.remove()
+    })
+
     const activeMarkerIds = new Set()
 
     world.characters.forEach(character => {
