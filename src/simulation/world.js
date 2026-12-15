@@ -6,6 +6,7 @@ const initialWorld = () => ({
   tick: 0,
   lastSocialTick: -30,
   lastFoamTick: -20,
+  foamShots: [],
   day: 1,
   hour: 8,
   minute: 0,
@@ -189,6 +190,7 @@ defaults.events
       saved.lastFoamTick = Number.isFinite(Number(saved.lastFoamTick))
         ? Number(saved.lastFoamTick)
         : -20
+      saved.foamShots = []
       saved.characters.forEach(character => {
         character.stamina = Number.isFinite(Number(character.stamina)) ? Math.max(0, Math.min(100, Number(character.stamina))) : 100
         character.sprinting = false
@@ -586,6 +588,16 @@ function handleFoamBlasters() {
 
   shooter.foamAmmo -= 1
   shooter.foamCooldown = 2
+  if (!Array.isArray(world.foamShots)) world.foamShots = []
+  world.foamShots.push({
+    id: `${world.tick}-${shooter.id}-${target.id}`,
+    fromX: shooter.mapX,
+    fromY: shooter.mapY,
+    toX: target.mapX,
+    toY: target.mapY,
+    expiresAt: world.tick + 1
+  })
+  world.foamShots = world.foamShots.filter(shot => shot.expiresAt >= world.tick)
   target.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
   addEvent(shooter.name + ' tagged ' + target.name + ' with a harmless foam dart! SPLAT.')
   world.lastFoamTick = world.tick
