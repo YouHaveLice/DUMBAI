@@ -661,6 +661,25 @@
   to { transform: translateY(-4px) scale(1.08); }
 }
 
+.map-character.foam-tagged span {
+  animation: foam-hit-reaction 760ms ease-out;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 24px #7dd3fc, 0 0 38px #7dd3fc88;
+}
+
+@keyframes foam-hit-reaction {
+  0% { transform: rotate(0) scale(1); }
+  18% { transform: rotate(-16deg) scale(1.25); }
+  36% { transform: rotate(14deg) scale(.92); }
+  54% { transform: rotate(-9deg) scale(1.12); }
+  72% { transform: rotate(6deg) scale(.98); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-character.foam-tagged span { animation: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .map-character.sprinting span {
     animation: none !important;
