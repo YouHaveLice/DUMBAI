@@ -235,6 +235,7 @@ preserveAspectRatio="none">
           ? character.name + ': walking to ' + character.destination
           : character.name + ': wandering around ' + character.location
       marker.classList.toggle('sprinting', Boolean(character.sprinting))
+      marker.classList.toggle('foam-tagged', Number(character.foamTaggedUntil) >= world.tick)
       marker.querySelector('span').textContent = icon
       marker.querySelector('small').textContent = character.name
     })
