@@ -132,6 +132,10 @@ preserveAspectRatio="none">
           <div class="character-icon">${icon}</div>
           <h3>${character.name}</h3>
           <p class="character-location">📍 ${character.location}</p>
+          <div class="character-stat character-goal">
+            <span>CURRENT GOAL</span>
+            <strong>${character.goal || 'Find something interesting to do'}</strong>
+          </div>
           <div class="character-stat">
             <span>ACTIVITY</span>
             <strong>${character.activity}</strong>
