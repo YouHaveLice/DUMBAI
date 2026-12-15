@@ -170,6 +170,10 @@ preserveAspectRatio="none">
             <strong>🫧 ${character.equipment || 'Foam blaster'} · ${character.foamAmmo ?? 6} foam</strong>
           </div>
           <div class="character-stat">
+            <span>COMBAT STYLE</span>
+            <strong>${character.combatStyle || 'Foam-blaster beginner'}</strong>
+          </div>
+          <div class="character-stat">
             <span>MOVEMENT</span>
             <strong>${character.sprinting ? '🏃 SPRINTING' : character.traveling ? '🚶 WALKING' : '🧍 WANDERING'}</strong>
           </div>
