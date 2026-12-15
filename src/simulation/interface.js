@@ -191,7 +191,16 @@ preserveAspectRatio="none">
       projectile.style.setProperty('--shot-end-y', `${shot.toY}%`)
       projectile.innerHTML = '<span></span>'
       mapCharacters.appendChild(projectile)
-      projectile.addEventListener('animationend', () => projectile.remove(), { once: true })
+      projectile.addEventListener('animationend', () => {
+        const splat = document.createElement('span')
+        splat.className = 'foam-splat'
+        splat.style.left = `${shot.toX}%`
+        splat.style.top = `${shot.toY}%`
+        splat.innerHTML = '<span></span>'
+        mapCharacters.appendChild(splat)
+        splat.addEventListener('animationend', () => splat.remove(), { once: true })
+        projectile.remove()
+      }, { once: true })
     })
 
     mapCharacters.querySelectorAll('.foam-projectile').forEach(projectile => {
