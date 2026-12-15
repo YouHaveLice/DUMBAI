@@ -152,6 +152,18 @@ preserveAspectRatio="none">
             <span>HUNGER</span>
             <strong>${character.hunger}%</strong>
           </div>
+          <div class="character-stat stamina-stat">
+            <span>STAMINA ${Math.round(character.stamina ?? 100)}%</span>
+            <div class="stamina-track"><i style="width: ${Math.max(0, Math.min(100, character.stamina ?? 100))}%"></i></div>
+          </div>
+          <div class="character-stat">
+            <span>EQUIPMENT</span>
+            <strong>🫧 ${character.equipment || 'Foam blaster'} · ${character.foamAmmo ?? 6} foam</strong>
+          </div>
+          <div class="character-stat">
+            <span>MOVEMENT</span>
+            <strong>${character.sprinting ? '🏃 SPRINTING' : character.traveling ? '🚶 WALKING' : '🧍 WANDERING'}</strong>
+          </div>
         </article>
       `
     }).join('')
@@ -178,9 +190,12 @@ preserveAspectRatio="none">
 
       marker.style.left = `${character.mapX ?? mapPositions[character.location]?.x ?? 27}%`
       marker.style.top = `${character.mapY ?? mapPositions[character.location]?.y ?? 32}%`
-      marker.title = character.traveling
-        ? character.name + ': travelling to ' + character.destination
-        : character.name + ': ' + character.location
+      marker.title = character.sprinting
+        ? character.name + ': sprinting to ' + (character.destination || character.location)
+        : character.traveling
+          ? character.name + ': walking to ' + character.destination
+          : character.name + ': wandering around ' + character.location
+      marker.classList.toggle('sprinting', Boolean(character.sprinting))
       marker.querySelector('span').textContent = icon
       marker.querySelector('small').textContent = character.name
     })
