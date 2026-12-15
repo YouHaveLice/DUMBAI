@@ -240,6 +240,8 @@ preserveAspectRatio="none">
           : character.name + ': wandering around ' + character.location
       marker.classList.toggle('sprinting', Boolean(character.sprinting))
       marker.classList.toggle('foam-tagged', Number(character.foamTaggedUntil) >= world.tick)
+      marker.classList.toggle('foam-stumbling', Number(character.foamStumbleUntil) >= world.tick)
+      marker.classList.toggle('foam-dodging', Number(character.foamDodgeUntil) >= world.tick)
       marker.querySelector('span').textContent = icon
       marker.querySelector('small').textContent = character.name
     })
