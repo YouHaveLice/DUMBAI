@@ -671,8 +671,27 @@ function handleFoamBlasters() {
   if (!dodges || confusedShot) {
     actualTarget.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
     actualTarget.foamTaggedUntil = world.tick + 3
+    actualTarget.stamina = Math.max(0, actualTarget.stamina - 9)
+    actualTarget.foamStumbleUntil = world.tick + 2
+    actualTarget.activity = 'Stumbling after a foam hit'
+
+    if (actualTarget.id === 'chef-spud') {
+      actualTarget.mood = 'Annoyed'
+      actualTarget.activity = 'Grumbling about foam near the soup'
+      addEvent('Chef Spud was interrupted mid-cooking and is NOT amused. The soup has witnessed everything.')
+    } else if (actualTarget.id === 'dumbai') {
+      actualTarget.mood = 'Excited'
+      addEvent('DUMBAI got hit by foam and celebrated anyway. It has no idea what team it is on.')
+    } else {
+      actualTarget.mood = 'Playful'
+      addEvent('Potato-phin got splatted and immediately turned it into a victory dance.')
+    }
+
     addEvent(shooter.name + ' tagged ' + actualTarget.name + ' with a harmless foam dart! SPLAT.')
   } else {
+    target.mood = 'Playful'
+    target.activity = 'Celebrating an evasive foam dodge'
+    target.foamDodgeUntil = world.tick + 2
     addEvent('Potato-phin escaped the foam dart by a whisker. The whisker was imaginary.')
   }
 
