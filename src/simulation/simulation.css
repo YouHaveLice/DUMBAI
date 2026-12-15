@@ -336,7 +336,7 @@
   align-items: center;
   gap: 2px;
   transform: translate(-50%, -50%);
-  transition: left 4.8s linear, top 4.8s linear;
+  transition: left 2.3s linear, top 2.3s linear;
 }
 
 .map-character span {
@@ -441,7 +441,7 @@
 }
 
 .map-character {
-  transition: left 4.8s linear, top 4.8s linear, opacity 220ms ease;
+  transition: left 2.3s linear, top 2.3s linear, opacity 220ms ease;
   will-change: left, top;
 }
 
