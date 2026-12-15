@@ -689,3 +689,38 @@
     transition: none !important;
   }
 }
+
+
+/* FOAM HIT STUMBLES AND DODGE CELEBRATIONS */
+.map-character.foam-stumbling span {
+  animation: foam-stumble 420ms ease-in-out 2;
+  border-color: #fca5a5;
+  box-shadow: 0 0 18px #f87171aa;
+}
+
+.map-character.foam-dodging span {
+  animation: foam-dodge 520ms ease-out;
+  border-color: #67e8f9;
+  box-shadow: 0 0 20px #67e8f9aa;
+}
+
+@keyframes foam-stumble {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-4px) rotate(-10deg); }
+  50% { transform: translateX(4px) rotate(10deg); }
+  75% { transform: translateX(-2px) rotate(-5deg); }
+}
+
+@keyframes foam-dodge {
+  0% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(-7px, -5px) scale(.9); }
+  70% { transform: translate(5px, -2px) scale(1.12); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-character.foam-stumbling span,
+  .map-character.foam-dodging span {
+    animation: none !important;
+  }
+}
