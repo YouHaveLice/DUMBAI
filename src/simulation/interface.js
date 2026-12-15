@@ -5,6 +5,8 @@ import {
   stopSimulation,
   resumeSimulation,
   isSimulationPaused,
+  getSimulationSpeed,
+  setSimulationSpeed,
   detachSimulationUpdates
 } from './world.js'
 
@@ -29,6 +31,12 @@ export function renderSimulation(container) {
         <div class="world-status">
           <span class="world-status-dot"></span>
           <strong id="world-status">STARTING WORLD...</strong>
+        </div>
+        <div class="simulation-speed" role="group" aria-label="Simulation speed">
+          <span>SPEED</span>
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-speed="2" aria-pressed="false">2×</button>
+          <button type="button" data-speed="4" aria-pressed="false">4×</button>
         </div>
         <button id="world-toggle">PAUSE WORLD</button>
       </section>
@@ -99,6 +107,7 @@ preserveAspectRatio="none">
   const day = container.querySelector('#world-day')
   const status = container.querySelector('#world-status')
   const toggle = container.querySelector('#world-toggle')
+  const speedButtons = [...container.querySelectorAll('[data-speed]')]
   const characters = container.querySelector('#character-grid')
   const events = container.querySelector('#event-feed')
   const mapCharacters = container.querySelector('#map-characters')
@@ -222,6 +231,22 @@ preserveAspectRatio="none">
     `).join('')
   }
 
+  function updateSpeedControls() {
+    const speed = getSimulationSpeed()
+    speedButtons.forEach(button => {
+      const selected = Number(button.dataset.speed) === speed
+      button.setAttribute('aria-pressed', String(selected))
+    })
+    mapCharacters.style.setProperty('--movement-duration', `${2300 / speed}ms`)
+  }
+
+  speedButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      setSimulationSpeed(Number(button.dataset.speed))
+      updateSpeedControls()
+    })
+  })
+
   function setPaused(value) {
     paused = value
 
@@ -235,6 +260,8 @@ preserveAspectRatio="none">
       resumeSimulation(update)
     }
   }
+
+  updateSpeedControls()
 
   toggle.addEventListener('click', () => {
     setPaused(!paused)
