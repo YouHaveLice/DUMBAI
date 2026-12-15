@@ -508,3 +508,48 @@
     transition: none !important;
   }
 }
+
+
+/* STAMINA, SPRINTING AND FOAM-BLASTER DETAILS */
+.stamina-stat {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.stamina-track {
+  flex: 1 1 90px;
+  height: 7px;
+  min-width: 70px;
+  overflow: hidden;
+  background: #30303b;
+  border-radius: 99px;
+}
+
+.stamina-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #4ade80);
+  border-radius: inherit;
+  transition: width 450ms ease;
+}
+
+.map-character.sprinting span {
+  border-color: #facc15;
+  box-shadow: 0 0 18px #facc15aa;
+  animation: sprint-bounce 260ms ease-in-out infinite alternate;
+}
+
+@keyframes sprint-bounce {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-4px) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-character.sprinting span {
+    animation: none !important;
+  }
+
+  .stamina-track i {
+    transition: none !important;
+  }
+}
