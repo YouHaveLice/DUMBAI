@@ -610,6 +610,7 @@ function handleFoamBlasters() {
 
 function simulateTick(shouldSave = true) {
   world.tick = (world.tick || 0) + 1
+  world.foamShots = (world.foamShots || []).filter(shot => shot.expiresAt >= world.tick)
   advanceClock()
   handleNeeds()
   advanceMovement()
