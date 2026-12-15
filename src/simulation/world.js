@@ -5,6 +5,7 @@ const initialWorld = () => ({
   lastUpdated: Date.now(),
   tick: 0,
   lastSocialTick: -30,
+  lastFoamTick: -20,
   day: 1,
   hour: 8,
   minute: 0,
@@ -18,7 +19,12 @@ const initialWorld = () => ({
       goal: 'Find the strangest thing in the village',
       mood: 'Confused',
       energy: 85,
-      hunger: 20
+      hunger: 20,
+      stamina: 100,
+      sprinting: false,
+      equipment: 'Foam blaster',
+      foamAmmo: 6,
+      foamCooldown: 0
     },
     {
       id: 'chef-spud',
@@ -28,7 +34,12 @@ const initialWorld = () => ({
       goal: 'Perfect the restaurant soup',
       mood: 'Busy',
       energy: 90,
-      hunger: 10
+      hunger: 10,
+      stamina: 100,
+      sprinting: false,
+      equipment: 'Foam blaster',
+      foamAmmo: 6,
+      foamCooldown: 0
     },
     {
       id: 'potato-phin',
@@ -38,7 +49,12 @@ const initialWorld = () => ({
       goal: 'Explore every corner of Vortex Soup',
       mood: 'Happy',
       energy: 95,
-      hunger: 15
+      hunger: 15,
+      stamina: 100,
+      sprinting: false,
+      equipment: 'Foam blaster',
+      foamAmmo: 6,
+      foamCooldown: 0
     }
   ],
 
@@ -57,7 +73,12 @@ const characterDefaults = {
     goal: 'Find the strangest thing in the village',
     mood: 'Confused',
     energy: 85,
-    hunger: 20
+    hunger: 20,
+    stamina: 100,
+    sprinting: false,
+    equipment: 'Foam blaster',
+    foamAmmo: 6,
+    foamCooldown: 0
   },
   'chef-spud': {
     name: 'Chef Spud',
@@ -66,7 +87,12 @@ const characterDefaults = {
     goal: 'Perfect the restaurant soup',
     mood: 'Busy',
     energy: 90,
-    hunger: 10
+    hunger: 10,
+    stamina: 100,
+    sprinting: false,
+    equipment: 'Foam blaster',
+    foamAmmo: 6,
+    foamCooldown: 0
   },
   'potato-phin': {
     name: 'Potato-phin',
@@ -75,7 +101,12 @@ const characterDefaults = {
     goal: 'Explore every corner of Vortex Soup',
     mood: 'Happy',
     energy: 95,
-    hunger: 15
+    hunger: 15,
+    stamina: 100,
+    sprinting: false,
+    equipment: 'Foam blaster',
+    foamAmmo: 6,
+    foamCooldown: 0
   }
 }
 
@@ -132,6 +163,16 @@ defaults.events
       saved.lastSocialTick = Number.isFinite(Number(saved.lastSocialTick))
         ? Number(saved.lastSocialTick)
         : -30
+      saved.lastFoamTick = Number.isFinite(Number(saved.lastFoamTick))
+        ? Number(saved.lastFoamTick)
+        : -20
+      saved.characters.forEach(character => {
+        character.stamina = Number.isFinite(Number(character.stamina)) ? Math.max(0, Math.min(100, Number(character.stamina))) : 100
+        character.sprinting = false
+        character.equipment = 'Foam blaster'
+        character.foamAmmo = Number.isFinite(Number(character.foamAmmo)) ? Math.max(0, Number(character.foamAmmo)) : 6
+        character.foamCooldown = Number.isFinite(Number(character.foamCooldown)) ? Math.max(0, Number(character.foamCooldown)) : 0
+      })
 
       return saved
     }
@@ -229,7 +270,15 @@ function advanceMovement() {
     const dx = character.targetX - character.mapX
     const dy = character.targetY - character.mapY
     const distance = Math.hypot(dx, dy)
-    const speed = character.traveling ? 2.4 : 0.65
+    if (character.foamCooldown > 0) character.foamCooldown -= 1
+    if (character.stamina < 100 && !character.sprinting) character.stamina = Math.min(100, character.stamina + 7)
+    if (character.traveling && character.stamina >= 18 && Math.random() < 0.3) {
+      character.sprinting = true
+      character.stamina = Math.max(0, character.stamina - 14)
+    } else {
+      character.sprinting = false
+    }
+    const speed = character.traveling ? (character.sprinting ? 4.8 : 2.4) : 0.65
 
     if (distance > 0.25) {
       const step = Math.min(speed, distance)
@@ -242,6 +291,7 @@ function advanceMovement() {
         const previousLocation = character.location
         character.location = character.destination || character.location
         character.traveling = false
+        character.sprinting = false
         character.destination = null
         character.wanderWait = 1 + Math.floor(Math.random() * 3)
         if (previousLocation !== character.location) {
@@ -492,11 +542,43 @@ function handleSocialInteractions() {
   })
 }
 
+function handleFoamBlasters() {
+  if (world.tick - world.lastFoamTick < 8) return
+  if (Math.random() > 0.3) return
+
+  const nearbyPairs = []
+  for (let i = 0; i < world.characters.length; i++) {
+    for (let j = i + 1; j < world.characters.length; j++) {
+      const first = world.characters[i]
+      const second = world.characters[j]
+      if (Math.hypot(first.mapX - second.mapX, first.mapY - second.mapY) < 9) {
+        nearbyPairs.push([first, second])
+      }
+    }
+  }
+
+  if (!nearbyPairs.length) return
+  const [shooter, target] = randomChoice(nearbyPairs)
+  if (shooter.foamCooldown > 0 || shooter.foamAmmo <= 0) return
+
+  shooter.foamAmmo -= 1
+  shooter.foamCooldown = 2
+  target.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
+  addEvent(shooter.name + ' tagged ' + target.name + ' with a harmless foam dart! SPLAT.')
+  world.lastFoamTick = world.tick
+
+  if (shooter.foamAmmo === 0) {
+    shooter.foamAmmo = 6
+    addEvent(shooter.name + ' reloaded their foam blaster. The foam supply is endless.')
+  }
+}
+
 function simulateTick(shouldSave = true) {
   world.tick = (world.tick || 0) + 1
   advanceClock()
   handleNeeds()
   advanceMovement()
+  handleFoamBlasters()
   handleSocialInteractions()
 
   if (Math.random() < 0.12) {
