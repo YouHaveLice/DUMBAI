@@ -380,6 +380,48 @@
   transform: rotate(-35deg);
 }
 
+.foam-splat {
+  position: absolute;
+  z-index: 9;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: foam-splat-pop 520ms ease-out both;
+}
+
+.foam-splat span,
+.foam-splat::before,
+.foam-splat::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: #b9f5ff;
+  border: 1px solid #effcff;
+  box-shadow: 0 0 8px #8beaff;
+  transform: translate(-50%, -50%);
+}
+
+.foam-splat::before {
+  margin-left: -9px;
+  margin-top: -5px;
+}
+
+.foam-splat::after {
+  margin-left: 8px;
+  margin-top: -7px;
+}
+
+@keyframes foam-splat-pop {
+  0% { opacity: 0; scale: .35; }
+  25% { opacity: 1; scale: 1.15; }
+  100% { opacity: 0; scale: 1.5; }
+}
+
 @keyframes foam-dart-flight {
   0% {
     opacity: 0;
@@ -563,6 +605,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .foam-projectile, .foam-splat { animation-duration: 1ms; }
   .simulation-page,
   .simulation-header,
   .world-overview,
