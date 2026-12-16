@@ -671,6 +671,8 @@ function handleFoamBlasters() {
   if (!dodges || confusedShot) {
     actualTarget.mood = randomChoice(['Surprised', 'Amused', 'Playful'])
     actualTarget.foamTaggedUntil = world.tick + 3
+    actualTarget.foamCurseUntil = world.tick + 3
+    actualTarget.foamCurse = randomChoice(['👶🐕', '🦑🥔', '👁️🫠', '🐸🧠'])
     actualTarget.stamina = Math.max(0, actualTarget.stamina - 9)
     actualTarget.foamStumbleUntil = world.tick + 2
     actualTarget.activity = 'Stumbling after a foam hit'
