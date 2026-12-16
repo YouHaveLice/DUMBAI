@@ -7,6 +7,8 @@ const initialWorld = () => ({
   lastSocialTick: -30,
   lastFoamTick: -20,
   foamShots: [],
+  jumpScareId: 0,
+  lastJumpScareTick: 0,
   day: 1,
   hour: 8,
   minute: 0,
@@ -22,6 +24,8 @@ const initialWorld = () => ({
       energy: 85,
       hunger: 20,
       stamina: 100,
+      flyingUntil: 0,
+      nextFlightTick: 18,
       sprinting: false,
       equipment: 'Foam blaster',
       foamAmmo: 6,
@@ -38,6 +42,8 @@ const initialWorld = () => ({
       energy: 90,
       hunger: 10,
       stamina: 100,
+      flyingUntil: 0,
+      nextFlightTick: 18,
       sprinting: false,
       equipment: 'Foam blaster',
       foamAmmo: 6,
@@ -54,6 +60,8 @@ const initialWorld = () => ({
       energy: 95,
       hunger: 15,
       stamina: 100,
+      flyingUntil: 0,
+      nextFlightTick: 18,
       sprinting: false,
       equipment: 'Foam blaster',
       foamAmmo: 6,
@@ -79,6 +87,8 @@ const characterDefaults = {
     energy: 85,
     hunger: 20,
     stamina: 100,
+    flyingUntil: 0,
+    nextFlightTick: 18,
     sprinting: false,
     equipment: 'Foam blaster',
     foamAmmo: 6,
@@ -94,6 +104,8 @@ const characterDefaults = {
     energy: 90,
     hunger: 10,
     stamina: 100,
+    flyingUntil: 0,
+    nextFlightTick: 18,
     sprinting: false,
     equipment: 'Foam blaster',
     foamAmmo: 6,
@@ -109,6 +121,8 @@ const characterDefaults = {
     energy: 95,
     hunger: 15,
     stamina: 100,
+    flyingUntil: 0,
+    nextFlightTick: 18,
     sprinting: false,
     equipment: 'Foam blaster',
     foamAmmo: 6,
@@ -197,7 +211,11 @@ defaults.events
         ? Number(saved.lastFoamTick)
         : -20
       saved.foamShots = []
+      saved.jumpScareId = Number(saved.jumpScareId) || 0
+      saved.lastJumpScareTick = Number(saved.lastJumpScareTick) || 0
       saved.characters.forEach(character => {
+        character.flyingUntil = 0
+        character.nextFlightTick = Number(character.nextFlightTick) || (saved.tick + 18 + Math.floor(Math.random() * 24))
         character.stamina = Number.isFinite(Number(character.stamina)) ? Math.max(0, Math.min(100, Number(character.stamina))) : 100
         character.sprinting = false
         character.equipment = 'Foam blaster'
@@ -713,14 +731,38 @@ function handleFoamBlasters() {
   }
 }
 
+function handleFlight() {
+  for (const character of world.characters) {
+    if (world.tick <= character.flyingUntil) {
+      character.mapX = Math.max(5, Math.min(95, character.mapX + (Math.random() - 0.5) * 7))
+      character.mapY = Math.max(7, Math.min(90, character.mapY + (Math.random() - 0.5) * 7))
+      continue
+    }
+    if (world.tick >= character.nextFlightTick) {
+      character.flyingUntil = world.tick + 4
+      character.nextFlightTick = world.tick + 32 + Math.floor(Math.random() * 34)
+      character.activity = 'FLYING FOR NO REASON'
+      character.mood = 'Extremely airborne'
+      addEvent(character.name + ' suddenly achieved FLIGHT. Nobody knows how.')
+    }
+  }
+}
+
 function simulateTick(shouldSave = true) {
   world.tick = (world.tick || 0) + 1
   world.foamShots = (world.foamShots || []).filter(shot => shot.expiresAt >= world.tick)
   advanceClock()
   handleNeeds()
   advanceMovement()
+  handleFlight()
   handleFoamBlasters()
   handleSocialInteractions()
+
+  if (world.tick - world.lastJumpScareTick > 65 && Math.random() < 0.012) {
+    world.jumpScareId += 1
+    world.lastJumpScareTick = world.tick
+    addEvent('THE CREATURE HAS ENTERED THE CHAT. Everyone screamed internally.')
+  }
 
   if (Math.random() < 0.12) {
     const recentEvents = new Set(world.events.slice(0, 5).map(event => event.text))
