@@ -242,8 +242,11 @@ preserveAspectRatio="none">
       marker.classList.toggle('foam-tagged', Number(character.foamTaggedUntil) >= world.tick)
       marker.classList.toggle('foam-stumbling', Number(character.foamStumbleUntil) >= world.tick)
       marker.classList.toggle('foam-dodging', Number(character.foamDodgeUntil) >= world.tick)
-      marker.querySelector('span').textContent = icon
-      marker.querySelector('small').textContent = character.name
+      const cursed = Number(character.foamCurseUntil) >= world.tick
+      marker.classList.toggle('foam-cursed', cursed)
+      ;[0, 1, 2, 3].forEach(index => marker.classList.toggle('foam-curse-' + index, cursed && character.foamCurse === ['👶🐕', '🦑🥔', '👁️🫠', '🐸🧠'][index]))
+      marker.querySelector('span').textContent = cursed ? character.foamCurse : icon
+      marker.querySelector('small').textContent = cursed ? '???' : character.name
     })
 
     mapCharacters.querySelectorAll('.map-character').forEach(marker => {
