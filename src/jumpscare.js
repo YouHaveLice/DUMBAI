@@ -23,11 +23,20 @@ export function renderJumpscarePage(container) {
   `
 
   const image = container.querySelector('.creature-frame img')
-  container.querySelector('#creature-replay').addEventListener('click', () => {
+  const stage = container.querySelector('.creature-stage')
+  const scareTypes = ['scare-zoom', 'scare-glitch', 'scare-flip', 'scare-flash']
+
+  function triggerScare() {
+    stage.classList.remove(...scareTypes)
+    const chosen = scareTypes[Math.floor(Math.random() * scareTypes.length)]
+    void stage.offsetWidth
+    stage.classList.add(chosen)
     image.src = ''
-    void image.offsetWidth
     image.src = CREATURE_GIF + '?replay=' + Date.now()
-  })
+  }
+
+  triggerScare()
+  container.querySelector('#creature-replay').addEventListener('click', triggerScare)
 
   return () => { container.innerHTML = '' }
 }
