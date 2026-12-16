@@ -186,7 +186,7 @@ preserveAspectRatio="none">
           </div>
           <div class="character-stat">
             <span>MOVEMENT</span>
-            <strong>${character.sprinting ? '🏃 SPRINTING' : character.traveling ? '🚶 WALKING' : '🧍 WANDERING'}</strong>
+            <strong>${Number(character.flyingUntil) >= world.tick ? '🪽 FLYING' : character.sprinting ? '🏃 SPRINTING' : character.traveling ? '🚶 WALKING' : '🧍 WANDERING'}</strong>
           </div>
         </article>
       `
