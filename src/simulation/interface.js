@@ -100,7 +100,6 @@ preserveAspectRatio="none">
         <h2>Event history</h2>
         <div id="event-feed" class="event-feed"></div>
       </section>
-      <div id="jumpscare-overlay" aria-hidden="true"><img src="https://media1.tenor.com/m/FRLEMfb9cfEAAAAd/3d-lick.gif" alt="The crawling 3D creature" /></div>
     </section>
   `
 
@@ -112,8 +111,8 @@ preserveAspectRatio="none">
   const characters = container.querySelector('#character-grid')
   const events = container.querySelector('#event-feed')
   const mapCharacters = container.querySelector('#map-characters')
-  const jumpScareOverlay = container.querySelector('#jumpscare-overlay')
   let shownJumpScareId = 0
+  let hasSeenInitialWorld = false
   const locationTitle = container.querySelector('#world-location-title')
   const locationDescription = container.querySelector('#world-location-description')
 
@@ -126,16 +125,13 @@ preserveAspectRatio="none">
   }
 
   function update(world) {
-    if (world.jumpScareId > shownJumpScareId) {
+    if (!hasSeenInitialWorld) {
       shownJumpScareId = world.jumpScareId
-      jumpScareOverlay.setAttribute('aria-hidden', 'false')
-      jumpScareOverlay.classList.remove('jumpscare-active')
-      void jumpScareOverlay.offsetWidth
-      jumpScareOverlay.classList.add('jumpscare-active')
-      jumpScareOverlay.addEventListener('animationend', () => {
-        jumpScareOverlay.classList.remove('jumpscare-active')
-        jumpScareOverlay.setAttribute('aria-hidden', 'true')
-      }, { once: true })
+      hasSeenInitialWorld = true
+    } else if (world.jumpScareId > shownJumpScareId) {
+      shownJumpScareId = world.jumpScareId
+      window.location.hash = '#jumpscare'
+      return
     }
 
     clock.textContent =
