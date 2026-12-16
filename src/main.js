@@ -3,6 +3,7 @@ import './style.css'
 import { CreateWebWorkerMLCEngine } from '@mlc-ai/web-llm'
 import { getMemoryContext } from './brain/memory-commands.js'
 import { renderSimulation } from './simulation/interface.js'
+import { renderJumpscarePage } from './jumpscare.js'
 
 const MODEL = 'Llama-3.2-1B-Instruct-q4f16_1-MLC'
 
@@ -17,6 +18,7 @@ document.querySelector('#app').innerHTML = `
         <a href="#lore">THE LORE</a>
         <a href="#about">ABOUT</a>
         <a href="#simulation">SIMULATION</a>
+        <a href="#jumpscare">THE CREATURE</a>
       </nav>
 
       <div class="status">
@@ -150,24 +152,33 @@ simulationView.hidden = true
 
 document.querySelector('#app').appendChild(simulationView)
 
+const jumpscareView = document.createElement('div')
+jumpscareView.id = 'jumpscare-view'
+jumpscareView.hidden = true
+document.querySelector('#app').appendChild(jumpscareView)
+
 let simulationCleanup = null
+let jumpscareCleanup = null
 
 function handlePageChange() {
-  if (window.location.hash === '#simulation') {
-    homeView.hidden = true
-    simulationView.hidden = false
+  const page = window.location.hash
 
-    if (!simulationCleanup) {
-      simulationCleanup = renderSimulation(simulationView)
-    }
-  } else {
-    if (simulationCleanup) {
-      simulationCleanup()
-      simulationCleanup = null
-    }
+  homeView.hidden = page === '#simulation' || page === '#jumpscare'
+  simulationView.hidden = page !== '#simulation'
+  jumpscareView.hidden = page !== '#jumpscare'
 
-    simulationView.hidden = true
-    homeView.hidden = false
+  if (page === '#simulation') {
+    if (!simulationCleanup) simulationCleanup = renderSimulation(simulationView)
+  } else if (simulationCleanup) {
+    simulationCleanup()
+    simulationCleanup = null
+  }
+
+  if (page === '#jumpscare') {
+    if (!jumpscareCleanup) jumpscareCleanup = renderJumpscarePage(jumpscareView)
+  } else if (jumpscareCleanup) {
+    jumpscareCleanup()
+    jumpscareCleanup = null
   }
 }
 
