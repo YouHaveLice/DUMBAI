@@ -733,12 +733,19 @@ function handleFoamBlasters() {
 
 function handleFlight() {
   for (const character of world.characters) {
-    if (world.tick <= character.flyingUntil) {
+    if (world.tick <= character.flyingUntil && character.stamina > 0) {
+      character.stamina = Math.max(0, character.stamina - 8)
       character.mapX = Math.max(5, Math.min(95, character.mapX + (Math.random() - 0.5) * 7))
       character.mapY = Math.max(7, Math.min(90, character.mapY + (Math.random() - 0.5) * 7))
+      if (character.stamina === 0) {
+        character.flyingUntil = world.tick
+        character.activity = 'LANDED UNGRACEFULLY'
+        character.mood = 'Slightly dizzy'
+        addEvent(character.name + ' ran out of flying stamina and landed in a heap.')
+      }
       continue
     }
-    if (world.tick >= character.nextFlightTick) {
+    if (world.tick >= character.nextFlightTick && character.stamina >= 40) {
       character.flyingUntil = world.tick + 4
       character.nextFlightTick = world.tick + 32 + Math.floor(Math.random() * 34)
       character.activity = 'FLYING FOR NO REASON'
