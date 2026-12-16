@@ -248,7 +248,7 @@ preserveAspectRatio="none">
 
       marker.style.left = `${character.mapX ?? mapPositions[character.location]?.x ?? 27}%`
       marker.style.top = `${character.mapY ?? mapPositions[character.location]?.y ?? 32}%`
-      marker.title = Number(character.flyingUntil) >= world.tick
+      marker.title = Number(character.flyingUntil) > world.tick
         ? character.name + ': FLYING. FOR SOME REASON.'
         : character.sprinting
         ? character.name + ': sprinting to ' + (character.destination || character.location)
