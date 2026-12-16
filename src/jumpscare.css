@@ -57,10 +57,62 @@
   0%, 20%, 45%, 70% { opacity: .95; }
   10%, 35%, 60%, 100% { opacity: 0; }
 }
+
+/* THE CREATURE ESCAPES ITS FRAME */
+.creature-frame.frame-breaking {
+  animation: frame-break 520ms steps(2, end) both;
+}
+.creature-frame.frame-breaking::after {
+  content: " ";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(34deg, transparent 48.8%, #fff 49.2%, #ff4ac6 49.7%, transparent 50.2%),
+    linear-gradient(112deg, transparent 61%, #fff 61.4%, #00eaff 61.8%, transparent 62.2%),
+    linear-gradient(168deg, transparent 34%, #ff4ac6 34.4%, transparent 35%);
+  mix-blend-mode: screen;
+  z-index: 4;
+}
+.creature-escape-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.creature-escape-crawler {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(150px, 28vw, 330px);
+  height: clamp(150px, 28vw, 330px);
+  object-fit: cover;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 22px #ff2d9b) contrast(1.2);
+  animation: creature-crawl-across 4.8s cubic-bezier(.55,.02,.35,1) both;
+}
+@keyframes frame-break {
+  0% { transform: rotate(0) scale(1); filter: none; }
+  20% { transform: rotate(-4deg) scale(1.08); filter: invert(1) contrast(3); }
+  45% { transform: rotate(3deg) scale(.94); filter: hue-rotate(150deg); }
+  70% { transform: rotate(-2deg) scale(1.04); filter: contrast(2); }
+  100% { transform: rotate(0) scale(1); filter: none; }
+}
+@keyframes creature-crawl-across {
+  0% { opacity: 0; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.25) rotate(-30deg); }
+  8% { opacity: 1; transform: translate(-50%,-50%) scale(1.15) rotate(12deg); }
+  25% { left: 22%; top: 35%; transform: translate(-50%,-50%) scale(.92) rotate(-18deg); }
+  48% { left: 78%; top: 56%; transform: translate(-50%,-50%) scale(1.08) rotate(24deg); }
+  70% { left: 38%; top: 82%; transform: translate(-50%,-50%) scale(.86) rotate(-12deg); }
+  88% { left: 92%; top: 18%; transform: translate(-50%,-50%) scale(1.22) rotate(32deg); }
+  100% { opacity: 0; left: 110%; top: 110%; transform: translate(-50%,-50%) scale(.12) rotate(160deg); }
+}
 @media (prefers-reduced-motion: reduce) {
   .creature-stage.scare-zoom .creature-frame,
   .creature-stage.scare-glitch .creature-frame,
   .creature-stage.scare-flip .creature-frame,
-  .creature-stage.scare-flash .creature-frame,
-  .creature-stage.scare-flash::before { animation: none; }
+  .creature-stage.scare-flash::before,
+  .creature-frame.frame-breaking,
+  .creature-escape-crawler { animation: none !important; }
 }
