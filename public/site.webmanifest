@@ -1,0 +1,14 @@
+{
+  "name": "DUMBAI",
+  "short_name": "DUMBAI",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "display": "standalone",
+  "start_url": "./"
+}
