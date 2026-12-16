@@ -870,16 +870,19 @@
   image-rendering: pixelated;
 }
 #jumpscare-overlay.jumpscare-active {
-  animation: creature-jumpscare 1050ms steps(2, end) both;
+  animation: creature-jumpscare 6400ms steps(2, end) both;
 }
 @keyframes creature-jumpscare {
-  0% { opacity: 0; transform: scale(.15) rotate(-18deg); filter: contrast(4); }
-  8% { opacity: 1; transform: scale(1.35) rotate(5deg); filter: contrast(2); }
-  18% { transform: scale(1.02) translate(12px, -8px); filter: invert(1) contrast(3); }
-  28% { transform: scale(1.18) translate(-10px, 7px); filter: none; }
-  42% { transform: scale(1.08) translate(7px, 4px); filter: hue-rotate(120deg) contrast(2); }
-  60% { transform: scale(1.22) translate(-5px, -6px); filter: none; }
-  100% { opacity: 0; transform: scale(1.7) rotate(8deg); filter: contrast(3); }
+  0% { opacity: 0; transform: scale(.08) rotate(-24deg); filter: contrast(5) saturate(3); }
+  2% { opacity: 1; transform: scale(1.45) rotate(7deg); filter: contrast(2.5); }
+  5% { transform: scale(1.02) translate(15px, -10px); filter: invert(1) contrast(3); }
+  8% { transform: scale(1.18) translate(-12px, 8px); filter: none; }
+  12% { transform: scale(1.08) translate(8px, 5px); filter: hue-rotate(130deg) contrast(2); }
+  16% { transform: scale(1.04) translate(-5px, -3px); filter: none; }
+  22% { transform: scale(1.02); }
+  86% { opacity: 1; transform: scale(1.02); filter: none; }
+  92% { opacity: 1; transform: scale(1.15) rotate(-2deg); filter: contrast(2); }
+  100% { opacity: 0; transform: scale(1.8) rotate(8deg); filter: blur(8px) contrast(3); }
 }
 @media (prefers-reduced-motion: reduce) {
   .map-character.flying,
