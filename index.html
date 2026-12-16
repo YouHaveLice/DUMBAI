@@ -2,12 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link id="dumbai-favicon" rel="icon" type="image/png" href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20%281%29.png" sizes="448x448" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" sizes="any" />
     <link rel="icon" type="image/jpeg" href="./favicon.jpeg" />
     <link rel="apple-touch-icon" href="./favicon.jpeg" />
     <link rel="manifest" href="./site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>dumbai</title>
+    <script>
+      // Animate APNG favicons in browsers that don't animate them as tab icons.
+      // The original APNG remains the fallback if canvas/CORS is unavailable.
+      (() => {
+        const motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!motionOK) return;
+        const icon = document.getElementById('dumbai-favicon');
+        const source = new Image();
+        source.crossOrigin = 'anonymous';
+        source.src = icon.href;
+        source.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            const context = canvas.getContext('2d');
+            if (!context) return;
+            const update = () => {
+              context.clearRect(0, 0, 64, 64);
+              context.drawImage(source, 0, 0, 64, 64);
+              icon.href = canvas.toDataURL('image/png');
+            };
+            update();
+            window.setInterval(update, 120);
+          } catch (_) {
+            // Keep the direct APNG favicon when canvas export is blocked.
+          }
+        };
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>
