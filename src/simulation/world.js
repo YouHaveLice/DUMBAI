@@ -320,7 +320,7 @@ function advanceMovement() {
     const dy = character.targetY - character.mapY
     const distance = Math.hypot(dx, dy)
     if (character.foamCooldown > 0) character.foamCooldown -= 1
-    if (character.stamina < 100 && !character.sprinting) character.stamina = Math.min(100, character.stamina + 7)
+    if (character.stamina < 100 && !character.sprinting && world.tick > character.flyingUntil) character.stamina = Math.min(100, character.stamina + 7)
     if (character.traveling && character.stamina >= 18 && Math.random() < 0.3) {
       character.sprinting = true
       character.stamina = Math.max(0, character.stamina - 14)
