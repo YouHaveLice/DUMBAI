@@ -49,11 +49,11 @@ export function renderJumpscarePage(container) {
   }
 
   function makeCreatureEscape() {
-    if (!container.isConnected) return
+    if (!container.isConnected || activeEscaper) return
 
     frame.classList.remove('frame-breaking')
     void frame.offsetWidth
-    frame.classList.add('frame-breaking')
+    frame.classList.add('frame-breaking', 'creature-escaped')
 
     const crawler = document.createElement('img')
     crawler.className = 'creature-escape-crawler'
@@ -65,7 +65,7 @@ export function renderJumpscarePage(container) {
     crawler.addEventListener('animationend', () => {
       crawler.remove()
       if (activeEscaper === crawler) activeEscaper = null
-      frame.classList.remove('frame-breaking')
+      frame.classList.remove('frame-breaking', 'creature-escaped')
       scheduleEscape()
     }, { once: true })
   }
@@ -84,6 +84,7 @@ export function renderJumpscarePage(container) {
   return () => {
     clearTimeout(escapeTimer)
     if (activeEscaper) activeEscaper.remove()
+    frame.classList.remove('creature-escaped', 'frame-breaking')
     escapeLayer.remove()
     container.innerHTML = ''
   }
