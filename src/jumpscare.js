@@ -32,6 +32,7 @@ export function renderJumpscarePage(container) {
   container.appendChild(escapeLayer)
 
   let escapeTimer = null
+  let escapeFinishTimer = null
   let activeEscaper = null
 
   function triggerScare() {
@@ -50,6 +51,12 @@ export function renderJumpscarePage(container) {
 
   function makeCreatureEscape() {
     if (!container.isConnected || activeEscaper) return
+
+    // Do not start a motion sequence that the visitor's system setting disables.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      scheduleEscape()
+      return
+    }
 
     frame.classList.remove('frame-breaking')
     void frame.offsetWidth
@@ -120,13 +127,21 @@ export function renderJumpscarePage(container) {
     escapeLayer.appendChild(crawler)
     activeEscaper = crawler
 
-    crawler.addEventListener('animationend', () => {
+    let escapeFinished = false
+    const finishEscape = () => {
+      if (escapeFinished) return
+      escapeFinished = true
+      clearTimeout(escapeFinishTimer)
       crawler.remove()
       if (activeEscaper === crawler) activeEscaper = null
       frame.classList.remove('frame-breaking', 'creature-escaped')
       fracture.remove()
       scheduleEscape()
-    }, { once: true })
+    }
+
+    crawler.addEventListener('animationend', finishEscape, { once: true })
+    // Safety net in case the browser skips animationend (tab suspension, asset failure, etc.).
+    escapeFinishTimer = setTimeout(finishEscape, 5500)
   }
 
   triggerScare()
@@ -142,6 +157,7 @@ export function renderJumpscarePage(container) {
 
   return () => {
     clearTimeout(escapeTimer)
+    clearTimeout(escapeFinishTimer)
     if (activeEscaper) activeEscaper.remove()
     frame.classList.remove('creature-escaped', 'frame-breaking')
     container.querySelector('.glass-fracture')?.remove()
