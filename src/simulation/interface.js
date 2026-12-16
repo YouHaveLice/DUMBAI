@@ -100,7 +100,7 @@ preserveAspectRatio="none">
         <h2>Event history</h2>
         <div id="event-feed" class="event-feed"></div>
       </section>
-      <div id="jumpscare-overlay" aria-hidden="true"><img src="/jumpscare.webp" alt="A deeply unsettling creature" /></div>
+      <div id="jumpscare-overlay" aria-hidden="true"><img src="https://media1.tenor.com/m/FRLEMfb9cfEAAAAd/3d-lick.gif" alt="The crawling 3D creature" /></div>
     </section>
   `
 
