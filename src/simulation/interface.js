@@ -100,6 +100,7 @@ preserveAspectRatio="none">
         <h2>Event history</h2>
         <div id="event-feed" class="event-feed"></div>
       </section>
+      <div id="jumpscare-overlay" aria-hidden="true"><img src="/jumpscare.webp" alt="A deeply unsettling creature" /></div>
     </section>
   `
 
@@ -111,6 +112,8 @@ preserveAspectRatio="none">
   const characters = container.querySelector('#character-grid')
   const events = container.querySelector('#event-feed')
   const mapCharacters = container.querySelector('#map-characters')
+  const jumpScareOverlay = container.querySelector('#jumpscare-overlay')
+  let shownJumpScareId = 0
   const locationTitle = container.querySelector('#world-location-title')
   const locationDescription = container.querySelector('#world-location-description')
 
@@ -123,6 +126,18 @@ preserveAspectRatio="none">
   }
 
   function update(world) {
+    if (world.jumpScareId > shownJumpScareId) {
+      shownJumpScareId = world.jumpScareId
+      jumpScareOverlay.setAttribute('aria-hidden', 'false')
+      jumpScareOverlay.classList.remove('jumpscare-active')
+      void jumpScareOverlay.offsetWidth
+      jumpScareOverlay.classList.add('jumpscare-active')
+      jumpScareOverlay.addEventListener('animationend', () => {
+        jumpScareOverlay.classList.remove('jumpscare-active')
+        jumpScareOverlay.setAttribute('aria-hidden', 'true')
+      }, { once: true })
+    }
+
     clock.textContent =
       `${String(world.hour).padStart(2, 
 '0')}:${String(world.minute).padStart(2, '0')}`
@@ -233,12 +248,15 @@ preserveAspectRatio="none">
 
       marker.style.left = `${character.mapX ?? mapPositions[character.location]?.x ?? 27}%`
       marker.style.top = `${character.mapY ?? mapPositions[character.location]?.y ?? 32}%`
-      marker.title = character.sprinting
+      marker.title = Number(character.flyingUntil) >= world.tick
+        ? character.name + ': FLYING. FOR SOME REASON.'
+        : character.sprinting
         ? character.name + ': sprinting to ' + (character.destination || character.location)
         : character.traveling
           ? character.name + ': walking to ' + character.destination
           : character.name + ': wandering around ' + character.location
       marker.classList.toggle('sprinting', Boolean(character.sprinting))
+      marker.classList.toggle('flying', Number(character.flyingUntil) >= world.tick)
       marker.classList.toggle('foam-tagged', Number(character.foamTaggedUntil) >= world.tick)
       marker.classList.toggle('foam-stumbling', Number(character.foamStumbleUntil) >= world.tick)
       marker.classList.toggle('foam-dodging', Number(character.foamDodgeUntil) >= world.tick)
