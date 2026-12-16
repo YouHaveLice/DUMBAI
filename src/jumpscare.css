@@ -116,3 +116,10 @@
   .creature-frame.frame-breaking,
   .creature-escape-crawler { animation: none !important; }
 }
+
+
+/* Hide the in-frame copy while the escaped copy crawls around. */
+.creature-frame.creature-escaped > img {
+  opacity: 0;
+  visibility: hidden;
+}
