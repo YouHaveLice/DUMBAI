@@ -62,17 +62,40 @@
 .creature-frame.frame-breaking {
   animation: frame-break 520ms steps(2, end) both;
 }
+.creature-frame.frame-breaking::before,
 .creature-frame.frame-breaking::after {
-  content: " ";
+  content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(34deg, transparent 48.8%, #fff 49.2%, #ff4ac6 49.7%, transparent 50.2%),
-    linear-gradient(112deg, transparent 61%, #fff 61.4%, #00eaff 61.8%, transparent 62.2%),
-    linear-gradient(168deg, transparent 34%, #ff4ac6 34.4%, transparent 35%);
-  mix-blend-mode: screen;
   z-index: 4;
+}
+
+/* Fine, branching glass fractures radiating from two impact points. */
+.creature-frame.frame-breaking::before {
+  background:
+    radial-gradient(circle at 49% 46%, #fff9 0 1px, #ffffff55 2px, transparent 7px),
+    radial-gradient(circle at 49% 46%, transparent 0 13%, #ffffff28 13.2% 13.5%, transparent 13.8% 100%),
+    linear-gradient(18deg, transparent 48.9%, #ffffffb8 49.05%, #29202b 49.2%, transparent 49.35%),
+    linear-gradient(73deg, transparent 49.1%, #ffffffa8 49.25%, #29202b 49.4%, transparent 49.55%),
+    linear-gradient(132deg, transparent 48.7%, #ffffffb0 48.85%, #29202b 49%, transparent 49.15%),
+    linear-gradient(166deg, transparent 48.9%, #ffffff9c 49.05%, #29202b 49.2%, transparent 49.35%),
+    linear-gradient(205deg, transparent 48.9%, #ffffffa8 49.05%, #29202b 49.2%, transparent 49.35%),
+    linear-gradient(251deg, transparent 48.8%, #ffffffa8 48.95%, #29202b 49.1%, transparent 49.25%),
+    linear-gradient(292deg, transparent 48.9%, #ffffffa8 49.05%, #29202b 49.2%, transparent 49.35%),
+    linear-gradient(332deg, transparent 48.8%, #ffffffa8 48.95%, #29202b 49.1%, transparent 49.25%);
+  opacity: .9;
+}
+.creature-frame.frame-breaking::after {
+  background:
+    radial-gradient(circle at 49% 46%, transparent 0 25%, #ffffff80 25.15% 25.35%, transparent 25.5%),
+    radial-gradient(circle at 49% 46%, transparent 0 39%, #ffffff70 39.12% 39.3%, transparent 39.45%),
+    linear-gradient(35deg, transparent 28%, #ffffff9c 28.12%, #302733 28.28%, transparent 28.42%),
+    linear-gradient(115deg, transparent 64%, #ffffff9c 64.12%, #302733 64.28%, transparent 64.42%),
+    linear-gradient(154deg, transparent 19%, #ffffff88 19.12%, #302733 19.28%, transparent 19.42%),
+    linear-gradient(224deg, transparent 72%, #ffffff88 72.12%, #302733 72.28%, transparent 72.42%),
+    linear-gradient(276deg, transparent 36%, #ffffff88 36.12%, #302733 36.28%, transparent 36.42%);
+  opacity: .72;
 }
 .creature-escape-layer {
   position: fixed;
