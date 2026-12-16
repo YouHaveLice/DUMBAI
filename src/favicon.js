@@ -22,6 +22,15 @@ if (faviconLink) {
   let animationFrame = 0
 
   function useStaticFallback() {
+    // A normal PNG favicon still displays the first frame in browsers
+    // that cannot animate a changing favicon.
+    cancelAnimationFrame(animationFrame)
+    faviconLink.type = 'image/png'
+    faviconLink.sizes = '48x48'
+    faviconLink.href = FAVICON_SOURCE
+  }
+
+  function useSvgFallback() {
     cancelAnimationFrame(animationFrame)
     faviconLink.type = 'image/svg+xml'
     faviconLink.href = './favicon.svg'
@@ -57,6 +66,6 @@ if (faviconLink) {
     animationFrame = requestAnimationFrame(animateFavicon)
   }
 
-  image.onerror = useStaticFallback
+  image.onerror = useSvgFallback
   image.src = FAVICON_SOURCE
 }
