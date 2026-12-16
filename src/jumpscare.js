@@ -23,8 +23,16 @@ export function renderJumpscarePage(container) {
   `
 
   const image = container.querySelector('.creature-frame img')
+  const frame = container.querySelector('.creature-frame')
   const stage = container.querySelector('.creature-stage')
   const scareTypes = ['scare-zoom', 'scare-glitch', 'scare-flip', 'scare-flash']
+  const escapeLayer = document.createElement('div')
+  escapeLayer.className = 'creature-escape-layer'
+  escapeLayer.setAttribute('aria-hidden', 'true')
+  container.appendChild(escapeLayer)
+
+  let escapeTimer = null
+  let activeEscaper = null
 
   function triggerScare() {
     stage.classList.remove(...scareTypes)
@@ -35,8 +43,48 @@ export function renderJumpscarePage(container) {
     image.src = CREATURE_GIF + '?replay=' + Date.now()
   }
 
-  triggerScare()
-  container.querySelector('#creature-replay').addEventListener('click', triggerScare)
+  function scheduleEscape() {
+    clearTimeout(escapeTimer)
+    escapeTimer = setTimeout(makeCreatureEscape, 12000 + Math.random() * 13000)
+  }
 
-  return () => { container.innerHTML = '' }
+  function makeCreatureEscape() {
+    if (!container.isConnected) return
+
+    frame.classList.remove('frame-breaking')
+    void frame.offsetWidth
+    frame.classList.add('frame-breaking')
+
+    const crawler = document.createElement('img')
+    crawler.className = 'creature-escape-crawler'
+    crawler.src = CREATURE_GIF + '?escape=' + Date.now()
+    crawler.alt = ''
+    escapeLayer.appendChild(crawler)
+    activeEscaper = crawler
+
+    crawler.addEventListener('animationend', () => {
+      crawler.remove()
+      if (activeEscaper === crawler) activeEscaper = null
+      frame.classList.remove('frame-breaking')
+      scheduleEscape()
+    }, { once: true })
+  }
+
+  triggerScare()
+  scheduleEscape()
+
+  container.querySelector('#creature-replay').addEventListener('click', () => {
+    triggerScare()
+    if (!activeEscaper) {
+      clearTimeout(escapeTimer)
+      scheduleEscape()
+    }
+  })
+
+  return () => {
+    clearTimeout(escapeTimer)
+    if (activeEscaper) activeEscaper.remove()
+    escapeLayer.remove()
+    container.innerHTML = ''
+  }
 }
