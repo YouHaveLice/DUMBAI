@@ -758,7 +758,7 @@ function simulateTick(shouldSave = true) {
   handleFoamBlasters()
   handleSocialInteractions()
 
-  if (world.tick - world.lastJumpScareTick > 65 && Math.random() < 0.012) {
+  if (world.tick - world.lastJumpScareTick > 18 && Math.random() < 0.06) {
     world.jumpScareId += 1
     world.lastJumpScareTick = world.tick
     addEvent('THE CREATURE HAS ENTERED THE CHAT. Everyone screamed internally.')
