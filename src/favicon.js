@@ -12,7 +12,7 @@ const parseAPNG = [
 const SOURCE =
   'https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png'
 
-let iconLink = document.querySelector('link[rel~="icon"]')
+let iconLinks = [...document.querySelectorAll('link[rel~="icon"]')]
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 let frames = []
@@ -21,19 +21,31 @@ let timer = null
 let ready = false
 
 function showFrame(index) {
-  if (!frames.length || !iconLink) return
+  if (!frames.length) return
 
   frameIndex = index % frames.length
 
-  // Replacing the link node helps browsers such as Firefox notice each
-  // data-URL change instead of retaining a stale favicon snapshot.
-  const nextLink = iconLink.cloneNode(false)
-  nextLink.rel = 'icon'
-  nextLink.type = 'image/png'
-  nextLink.sizes = '32x32'
-  nextLink.href = frames[frameIndex].src
-  iconLink.replaceWith(nextLink)
-  iconLink = nextLink
+  // If the document has no declared tab icon, create a standard one.
+  if (!iconLinks.length) {
+    const link = document.createElement('link')
+    link.rel = 'icon'
+    link.type = 'image/png'
+    link.sizes = '32x32'
+    document.head.append(link)
+    iconLinks = [link]
+  }
+
+  // Update every declared browser favicon, not just the first one.
+  // Replacing each node helps Chrome and Firefox refresh their tab icons.
+  iconLinks = iconLinks.map((iconLink) => {
+    const nextLink = iconLink.cloneNode(false)
+    nextLink.rel = 'icon'
+    nextLink.type = 'image/png'
+    nextLink.sizes = '32x32'
+    nextLink.href = frames[frameIndex].src
+    iconLink.replaceWith(nextLink)
+    return nextLink
+  })
 }
 
 function stopAnimation() {
@@ -70,8 +82,6 @@ function syncPlayback() {
 }
 
 async function loadFrames() {
-  if (!iconLink) return
-
   try {
     const response = await fetch(SOURCE, { mode: 'cors', cache: 'no-cache' })
     if (!response.ok) {
