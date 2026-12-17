@@ -6,14 +6,23 @@
     <meta name="theme-color" content="#111111" />
     <title>DUMBAI</title>
 
-    <!-- Use the actual transparent Potato PC APNG directly.
-         Do not wrap it in an SVG or redraw it through canvas. -->
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png" sizes="16x16 32x32 48x48 448x448" />
-    <link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png" />
+    <!-- Static APNG fallback for browsers that block scripted favicon updates. -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png"
+      sizes="16x16 32x32 48x48 448x448"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png"
+    />
     <link rel="manifest" href="./site.webmanifest" />
   </head>
   <body>
     <div id="app"></div>
+    <script type="module" src="./src/favicon.js"></script>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>
