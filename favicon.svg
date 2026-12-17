@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 448 448">
+  <title>DUMBAI Potato PC</title>
+  <style>
+    .potato { transform-origin: 224px 224px; animation: potato-bob 1.8s ease-in-out infinite; }
+    @keyframes potato-bob {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .potato { animation: none; }
+    }
+  </style>
+  <image class="potato" x="0" y="0" width="448" height="448"
+    href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png"
+    xlink:href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png"/>
+</svg>
