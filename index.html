@@ -2,16 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link id="animated-favicon" rel="icon" type="image/svg+xml" href="./favicon.svg" sizes="any" />
-    <link rel="icon" type="image/jpeg" href="./favicon.jpeg" />
-    <link rel="apple-touch-icon" href="./favicon.jpeg" />
-    <link rel="manifest" href="./site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111111" />
     <title>dumbai</title>
+
+    <!-- SVG is the preferred scalable icon. Its image is the looping Potato PC APNG. -->
+    <link id="animated-favicon" rel="icon" type="image/svg+xml" href="./favicon.svg" sizes="any" />
+    <!-- Native APNG fallback for browsers that animate PNG favicons. -->
+    <link id="apng-favicon" rel="icon" type="image/png"
+      href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png"
+      sizes="16x16 32x32 48x48 448x448" />
+    <!-- Apple touch icons are static on iOS; APNG supplies its first frame. -->
+    <link rel="apple-touch-icon" sizes="180x180"
+      href="https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png" />
+    <link rel="manifest" href="./site.webmanifest" />
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/favicon.js"></script>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="./src/favicon.js"></script>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
