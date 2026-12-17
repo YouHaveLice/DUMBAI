@@ -15,6 +15,7 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "^0.2.89"
+    "@mlc-ai/web-llm": "^0.2.89",
+    "apng-js": "^1.1.5"
   }
 }
