@@ -9,6 +9,46 @@ final class DockIconAnimator: NSObject, NSApplicationDelegate {
     private var frames: [NSImage] = []
     private var frameIndex = 0
     private var frameTimer: DispatchSourceTimer?
+    private var isPaused = false
+
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+
+        let animationItem = NSMenuItem(
+            title: isPaused ? "Resume Animation" : "Pause Animation",
+            action: isPaused ? #selector(resumeAnimation(_:)) : #selector(pauseAnimation(_:)),
+            keyEquivalent: ""
+        )
+        animationItem.target = self
+        menu.addItem(animationItem)
+
+        menu.addItem(.separator())
+
+        let quitItem = NSMenuItem(
+            title: "Quit Potato PC",
+            action: #selector(quitApplication(_:)),
+            keyEquivalent: ""
+        )
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        return menu
+    }
+
+    @objc private func pauseAnimation(_ sender: Any?) {
+        isPaused = true
+        stopAnimation()
+    }
+
+    @objc private func resumeAnimation(_ sender: Any?) {
+        guard frames.count > 1 else { return }
+        isPaused = false
+        startAnimation()
+    }
+
+    @objc private func quitApplication(_ sender: Any?) {
+        NSApp.terminate(nil)
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
