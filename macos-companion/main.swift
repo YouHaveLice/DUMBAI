@@ -52,7 +52,65 @@ final class DockIconAnimator: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        NSApp.applicationIconImage = makeFallbackIcon()
         downloadAnimation()
+    }
+
+    // A crisp, locally drawn icon is available immediately, even offline.
+    private func makeFallbackIcon() -> NSImage {
+        let size = NSSize(width: 128, height: 128)
+        let image = NSImage(size: size)
+        image.lockFocus()
+        defer { image.unlockFocus() }
+
+        let bounds = NSRect(origin: .zero, size: size)
+        NSColor.clear.setFill()
+        bounds.fill()
+
+        let tile = NSBezierPath(roundedRect: NSRect(x: 5, y: 5, width: 118, height: 118), xRadius: 27, yRadius: 27)
+        NSGradient(colors: [
+            NSColor(calibratedRed: 0.16, green: 0.20, blue: 0.27, alpha: 1),
+            NSColor(calibratedRed: 0.07, green: 0.10, blue: 0.16, alpha: 1)
+        ])?.draw(in: tile, angle: -90)
+
+        let potato = NSBezierPath(ovalIn: NSRect(x: 25, y: 22, width: 80, height: 86))
+        NSGradient(colors: [
+            NSColor(calibratedRed: 0.98, green: 0.76, blue: 0.39, alpha: 1),
+            NSColor(calibratedRed: 0.72, green: 0.40, blue: 0.17, alpha: 1)
+        ])?.draw(in: potato, angle: -55)
+
+        // Potato freckles
+        NSColor(calibratedRed: 0.48, green: 0.27, blue: 0.13, alpha: 0.65).setFill()
+        for point in [
+            NSPoint(x: 42, y: 83), NSPoint(x: 83, y: 91),
+            NSPoint(x: 91, y: 55), NSPoint(x: 37, y: 48),
+            NSPoint(x: 67, y: 32)
+        ] {
+            NSBezierPath(ovalIn: NSRect(x: point.x, y: point.y, width: 4, height: 3)).fill()
+        }
+
+        // Eyes
+        NSColor(calibratedRed: 0.12, green: 0.09, blue: 0.07, alpha: 1).setFill()
+        NSBezierPath(ovalIn: NSRect(x: 47, y: 67, width: 7, height: 10)).fill()
+        NSBezierPath(ovalIn: NSRect(x: 75, y: 67, width: 7, height: 10)).fill()
+
+        // Tiny cheerful mouth
+        let smile = NSBezierPath()
+        smile.lineWidth = 3.5
+        smile.lineCapStyle = .round
+        smile.move(to: NSPoint(x: 57, y: 56))
+        smile.curve(to: NSPoint(x: 73, y: 56), controlPoint1: NSPoint(x: 61, y: 48), controlPoint2: NSPoint(x: 69, y: 48))
+        smile.stroke()
+
+        // Little green sprout
+        NSColor(calibratedRed: 0.30, green: 0.65, blue: 0.30, alpha: 1).setFill()
+        let sprout = NSBezierPath()
+        sprout.move(to: NSPoint(x: 65, y: 103))
+        sprout.curve(to: NSPoint(x: 81, y: 119), controlPoint1: NSPoint(x: 63, y: 116), controlPoint2: NSPoint(x: 74, y: 122))
+        sprout.curve(to: NSPoint(x: 65, y: 103), controlPoint1: NSPoint(x: 85, y: 111), controlPoint2: NSPoint(x: 73, y: 105))
+        sprout.fill()
+
+        return image
     }
 
     func applicationWillTerminate(_ notification: Notification) {
