@@ -1,6 +1,8 @@
 {
+  "id": "./",
   "name": "DUMBAI",
   "short_name": "DUMBAI",
+  "description": "The world's most questionable AI.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,9 +10,9 @@
   "theme_color": "#111111",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png",
-      "sizes": "448x448",
-      "type": "image/png",
+      "src": "./public/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
