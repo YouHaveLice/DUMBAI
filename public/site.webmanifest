@@ -3,9 +3,9 @@
   "short_name": "DUMBAI",
   "icons": [
     {
-      "src": "./favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png",
+      "sizes": "448x448",
+      "type": "image/png",
       "purpose": "any"
     }
   ],
