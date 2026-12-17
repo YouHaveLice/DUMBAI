@@ -31,7 +31,6 @@
 		A40000000000000000000002 /* Sources */ = {
 			isa = PBXGroup;
 			children = (A20000000000000000000001 /* main.swift */,);
-			path = ..;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000003 /* Products */ = {
@@ -47,9 +46,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A80000000000000000000002 /* Build configuration list for PBXNativeTarget */;
 			buildPhases = (
-				A60000000000000000000001 /* Sources */,
-				A30000000000000000000001 /* Frameworks */,
-				A70000000000000000000001 /* Resources */,
+				A60000000000000000000001 /* Sources */, A30000000000000000000001 /* Frameworks */, A70000000000000000000001 /* Resources */,
 			);
 			buildRules = ();
 			dependencies = ();
@@ -63,11 +60,7 @@
 /* Begin PBXProject section */
 		A90000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
-			attributes = {
-				BuildIndependentTargetsInParallel = 1;
-				LastUpgradeCheck = 1500;
-				TargetAttributes = { A50000000000000000000001 = { CreatedOnToolsVersion = 15.0; }; };
-			};
+			attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1500; TargetAttributes = { A50000000000000000000001 = { CreatedOnToolsVersion = 15.0; }; }; };
 			buildConfigurationList = A80000000000000000000001 /* Build configuration list for PBXProject */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
