@@ -98,7 +98,9 @@ final class DockIconAnimator: NSObject, NSApplicationDelegate {
                 self.frames = decodedFrames
                 self.frameIndex = 0
                 self.showCurrentFrame()
-                self.startAnimation()
+                if !self.isPaused {
+                    self.startAnimation()
+                }
                 NSLog("[DUMBAI Dock] Potato PC animation running: %ld frames.", decodedFrames.count)
             }
         }.resume()
