@@ -32,8 +32,7 @@ function scheduleNextFrame() {
   if (!ready || frames.length < 2 || reducedMotion.matches) return
   if (document.visibilityState !== 'visible') return
 
-  const frame = frames[frameIndex]
-  const delay = Math.max(50, Number(frame.delay) || 100)
+  const delay = Math.max(50, Number(frames[frameIndex].delay) || 100)
 
   timer = window.setTimeout(() => {
     showFrame(frameIndex + 1)
@@ -54,10 +53,6 @@ function syncPlayback() {
   if (document.visibilityState === 'visible') {
     scheduleNextFrame()
   }
-}
-
-function canvasFrameToDataUrl(canvas) {
-  return canvas.toDataURL('image/png')
 }
 
 async function loadFrames() {
@@ -82,29 +77,30 @@ async function loadFrames() {
     const context = canvas.getContext('2d', { alpha: true })
     if (!context) throw new Error('Canvas is unavailable.')
 
-    // apng-js composites frame offsets and disposal/blend operations onto
-    // this transparent canvas. Each captured PNG is a complete frame.
+    // apng-js composites offsets, blend modes, and disposal operations.
+    // stop() draws frame zero, so capture it before advancing the player.
     const player = await apng.getPlayer(context)
     player.stop()
 
-    const extracted = []
-    for (let i = 0; i < apng.frames.length; i += 1) {
+    const extracted = [{
+      src: canvas.toDataURL('image/png'),
+      delay: apng.frames[0].delay
+    }]
+
+    for (let i = 1; i < apng.frames.length; i += 1) {
       player.renderNextFrame()
       extracted.push({
-        src: canvasFrameToDataUrl(canvas),
+        src: canvas.toDataURL('image/png'),
         delay: apng.frames[i].delay
       })
     }
-
-    if (!extracted.length) throw new Error('No Potato PC frames were decoded.')
 
     frames = extracted
     ready = true
     showFrame(0)
     syncPlayback()
   } catch (error) {
-    // Keep the original APNG link intact as the static/native-animation
-    // fallback. A decode or CORS failure must never leave a broken icon.
+    // Keep the original APNG link intact if decoding or CORS is unavailable.
     console.warn('[DUMBAI favicon] Frame animation unavailable:', error)
   }
 }
