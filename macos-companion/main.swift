@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 
 private let animationURL = URL(string: "https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png")!
-private let frameInterval: TimeInterval = 0.12
+private let frameInterval: TimeInterval = 0.06
 
 final class DockIconAnimator: NSObject, NSApplicationDelegate {
     private var frames: [NSImage] = []
@@ -72,13 +72,12 @@ final class DockIconAnimator: NSObject, NSApplicationDelegate {
     private func startAnimation() {
         stopAnimation()
 
-        // A repeating dispatch timer avoids the one-shot Timer rescheduling
-        // chain, and the main queue keeps all AppKit icon updates thread-safe.
+        // A repeating dispatch timer keeps AppKit icon updates on the main queue.
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(
             deadline: .now() + frameInterval,
             repeating: frameInterval,
-            leeway: .milliseconds(10)
+            leeway: .milliseconds(5)
         )
         timer.setEventHandler { [weak self] in
             guard let self, self.frames.count > 1 else { return }
