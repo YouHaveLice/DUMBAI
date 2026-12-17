@@ -1,4 +1,13 @@
-import parseAPNG from 'apng-js'
+import * as APNGModule from 'apng-js'
+
+// Vite/Rolldown can expose this CommonJS-style package with an extra
+// default wrapper. Resolve the actual function across those interop shapes.
+const parseAPNG = [
+  APNGModule,
+  APNGModule.default,
+  APNGModule.default?.default,
+  APNGModule.default?.default?.default
+].find((candidate) => typeof candidate === 'function')
 
 const SOURCE =
   'https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png'
