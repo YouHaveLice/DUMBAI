@@ -3,22 +3,20 @@ import Foundation
 import ImageIO
 
 private let animationURL = URL(string: "https://raw.githubusercontent.com/YouHaveLice/thing/main/potato_pc_448_lite%20(1).png")!
-private let fallbackFrameDelay: TimeInterval = 0.12
+private let frameInterval: TimeInterval = 0.12
 
 final class DockIconAnimator: NSObject, NSApplicationDelegate {
     private var frames: [NSImage] = []
-    private var frameDelays: [TimeInterval] = []
     private var frameIndex = 0
-    private var timer: Timer?
+    private var frameTimer: DispatchSourceTimer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
-        NSApp.applicationIconImage = NSImage(named: NSImage.applicationIconName)
         downloadAnimation()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        timer?.invalidate()
+        stopAnimation()
     }
 
     private func downloadAnimation() {
@@ -33,48 +31,69 @@ final class DockIconAnimator: NSObject, NSApplicationDelegate {
 
             let count = CGImageSourceGetCount(source)
             guard count > 1 else {
-                NSLog("[DUMBAI Dock] The image did not contain multiple animation frames.")
+                NSLog("[DUMBAI Dock] The image did not contain multiple animation frames (found %ld).", count)
                 return
             }
 
             var decodedFrames: [NSImage] = []
+            decodedFrames.reserveCapacity(count)
+
             for index in 0..<count {
-                guard let cgImage = CGImageSourceCreateImageAtIndex(source, index, nil) else { continue }
-                decodedFrames.append(NSImage(cgImage: cgImage, size: NSSize(width: 128, height: 128)))
+                guard let cgImage = CGImageSourceCreateImageAtIndex(source, index, nil) else {
+                    NSLog("[DUMBAI Dock] Skipped undecodable frame %ld.", index)
+                    continue
+                }
+
+                decodedFrames.append(
+                    NSImage(cgImage: cgImage, size: NSSize(width: 128, height: 128))
+                )
             }
 
-            guard !decodedFrames.isEmpty else {
-                NSLog("[DUMBAI Dock] No animation frames could be decoded.")
+            guard decodedFrames.count > 1 else {
+                NSLog("[DUMBAI Dock] Fewer than two usable frames were decoded.")
                 return
             }
 
             DispatchQueue.main.async {
                 self.frames = decodedFrames
-                self.frameDelays = Array(repeating: fallbackFrameDelay, count: decodedFrames.count)
                 self.frameIndex = 0
                 self.showCurrentFrame()
-                self.scheduleNextFrame()
-                NSLog("[DUMBAI Dock] Potato PC animation started with %ld frames.", decodedFrames.count)
+                self.startAnimation()
+                NSLog("[DUMBAI Dock] Potato PC animation running: %ld frames.", decodedFrames.count)
             }
         }.resume()
     }
 
     private func showCurrentFrame() {
-        guard !frames.isEmpty else { return }
+        guard frames.indices.contains(frameIndex) else { return }
         NSApp.applicationIconImage = frames[frameIndex]
     }
 
-    private func scheduleNextFrame() {
-        guard !frames.isEmpty else { return }
-        timer?.invalidate()
+    private func startAnimation() {
+        stopAnimation()
 
-        let delay = frameDelays[frameIndex]
-        timer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-            guard let self, !self.frames.isEmpty else { return }
+        // A repeating dispatch timer avoids the one-shot Timer rescheduling
+        // chain, and the main queue keeps all AppKit icon updates thread-safe.
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(
+            deadline: .now() + frameInterval,
+            repeating: frameInterval,
+            leeway: .milliseconds(10)
+        )
+        timer.setEventHandler { [weak self] in
+            guard let self, self.frames.count > 1 else { return }
             self.frameIndex = (self.frameIndex + 1) % self.frames.count
             self.showCurrentFrame()
-            self.scheduleNextFrame()
         }
+
+        frameTimer = timer
+        timer.resume()
+    }
+
+    private func stopAnimation() {
+        frameTimer?.setEventHandler {}
+        frameTimer?.cancel()
+        frameTimer = nil
     }
 }
 
